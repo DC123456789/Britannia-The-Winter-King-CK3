@@ -30,20 +30,21 @@
 @gunpowder = "gfx/interface/icons/culture_innovations/innovation_gunpowder.dds"
 @innovation_farm = "gfx/interface/icons/culture_innovations/innovation_farm.dds"
 @coins = "gfx/interface/icons/culture_innovations/innovation_welfare_01.dds"
+@welfare_2 = "gfx/interface/icons/culture_innovations/innovation_welfare_02.dds"
 @misc_inventions = "gfx/interface/icons/culture_innovations/innovation_misc_inventions.dds"
-@coinage = "gfx/interface/icons/culture_innovations/innovation_coinage.dds"
-@horseshoes = "gfx/interface/icons/culture_innovations/innovation_horseshoes.dds"
-@cloud_ladder = "gfx/interface/icons/culture_innovations/innovation_auh_cloud_ladder.dds"
-@cupellation = "gfx/interface/icons/culture_innovations/innovation_cupellation.dds"
-@welfare_02 = "gfx/interface/icons/culture_innovations/innovation_welfare_02.dds"
+@advanced_bowmaking = "gfx/interface/icons/culture_innovations/innovation_advanced_bowmaking.dds"
+@knighthood = "gfx/interface/icons/culture_innovations/innovation_knighthood.dds"
+@heraldry = "gfx/interface/icons/culture_innovations/innovation_heraldry.dds"
+@windmills = "gfx/interface/icons/culture_innovations/innovation_windmills.dds"
+@siege_tower = "gfx/interface/icons/culture_innovations/innovation_auh_siege_tower.dds"
+@dragon_kiln = "gfx/interface/icons/culture_innovations/innovation_dragon_kiln.dds"
+@double_entry_bookkeeping = "gfx/interface/icons/culture_innovations/innovation_double_entry_bookkeeping.dds"
 @weaver = "gfx/interface/icons/culture_innovations/gdp_innovation_persian_weaver.dds"
 @wine = "gfx/interface/icons/culture_innovations/gdp_innovation_wine.dds"
 @navigator = "gfx/interface/icons/culture_innovations/gdp_innovation_navigator.dds"
 @miner = "gfx/interface/icons/culture_innovations/gdp_innovation_miner.dds"
 @merchant = "gfx/interface/icons/culture_innovations/gdp_innovation_merchant_deal.dds"
-@heavy_plow = "gfx/interface/icons/culture_innovations/gdp_innovation_heavy_plow.dds"
-@coppicing = "gfx/interface/icons/culture_innovations/gdp_innovation_coppicing.dds"
-@stockfisk = "gfx/interface/icons/culture_innovations/gdp_innovation_stockfish.dds"
+
 @camel = "gfx/interface/icons/culture_innovations/innovation_camel.dds"
 @elephant = "gfx/interface/icons/culture_innovations/innovation_elephant.dds"
 @special_maa_01 = "gfx/interface/icons/culture_innovations/innovation_special_maa_01.dds"
@@ -242,35 +243,6 @@ innovation_sappers = { #Cavalry Expansion
 	}
 }
 
-innovation_riveted_mail = {
-	skill = martial
-	group = culture_group_military
-	culture_era = culture_era_early_medieval
-	icon = @weapons_and_armor_01
-
-	character_modifier = {
-		heavy_infantry_toughness_mult = 0.05
-		heavy_infantry_maintenance_mult = 0.05
-		pikemen_toughness_mult = 0.05
-		pikemen_maintenance_mult = 0.05
-	}
-
-	flag = global_regular
-	flag = early_medieval_era_regular
-	
-	ai_weight_for_fascination = {
-		value = 100
-		if = {
-			limit = {
-				NOT = {
-					has_cultural_era_or_later = culture_era_early_medieval
-				}
-			}
-			multiply = 0
-		}
-	}
-}
-
 #culture_group_civic
 innovation_hereditary_rule = {
 	skill = diplomacy
@@ -423,7 +395,7 @@ innovation_chronicle_writing = { #Legal Codes
 	skill = learning
 	group = culture_group_civic
 	culture_era = culture_era_early_medieval
-	icon = @administration_3
+	icon = @administration_2
 
 	custom = multiple_claim_wars
 	custom = cb_discount_prestige_10
@@ -590,18 +562,21 @@ innovation_heavy_plow = {
 	}
 }
 
-innovation_prospecting = {
-	skill = learning
+innovation_lime_kilns = {
+	skill = stewardship
 	group = culture_group_civic
 	culture_era = culture_era_early_medieval
-	icon = @miner
-
-	county_modifier = {
-		mining_tax_mult = 0.025
+	icon = @dragon_kiln
+	
+	character_modifier = {	
+		build_gold_cost = -0.05
 	}
-
-	custom = unlock_prospecting_buildings
-
+	
+	county_modifier = {
+		mining_tax_mult = 0.05
+		trade_good_stone_production_mult = 0.2
+	}
+	
 	flag = global_regular
 	flag = early_medieval_era_regular
 	
@@ -616,19 +591,19 @@ innovation_prospecting = {
 			multiply = 0
 		}
 	}
-}
+}	
 
-innovation_coppicing = {
-	skill = stewardship
+innovation_prospecting = {
+	skill = learning
 	group = culture_group_civic
 	culture_era = culture_era_early_medieval
-	icon = @coppicing
+	icon = @miner
 
 	county_modifier = {
-		woodland_tax_mult = 0.05
+		mining_tax_mult = 0.025
 	}
 
-	custom = unlock_coppicing_buildings
+	custom = unlock_prospecting_buildings
 
 	flag = global_regular
 	flag = early_medieval_era_regular
@@ -678,18 +653,18 @@ innovation_monasticism = {
 	}
 }
 
-innovation_craft_ordinances = {
-	skill = stewardship
+innovation_codices = {
+	skill = learning
 	group = culture_group_civic
 	culture_era = culture_era_early_medieval
-	icon = @weaver
-
+	icon = @administration_3
+	
 	county_modifier = {
-		artisan_tax_mult = 0.05
+		trade_good_books_paper_production_mult = 0.25
 	}
-
-	custom = unlock_craft_ordinances_buildings
-
+	
+	custom = unlock_codices_buildings
+	
 	flag = global_regular
 	flag = early_medieval_era_regular
 	
@@ -704,7 +679,8 @@ innovation_craft_ordinances = {
 			multiply = 0
 		}
 	}
-}
+}	
+
 
 ### culture_group_regional ###
 
