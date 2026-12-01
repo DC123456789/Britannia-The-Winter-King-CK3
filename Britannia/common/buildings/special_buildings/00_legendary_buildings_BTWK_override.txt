@@ -102,3 +102,98 @@ legendary_shrine = {
 
 	flag = travel_point_of_interest_religious
 }
+
+legendary_watchtower = {
+
+	construction_time = very_slow_construction_time
+
+	type_icon = "special_buildings/legendary_watchtower.dds"
+
+	asset = {
+		type = pdxmesh
+		name = "fp4_legendary_western_watchtower_01_a_mesh"
+	}
+
+	can_construct = {
+		scope:holder = {
+			dynasty = {
+				has_dynasty_perk = ce1_heroic_legacy_5
+			}
+		}
+	}
+
+	is_enabled = {
+		always = yes
+	}
+
+	cost = {
+		gold = 1000
+		prestige = 1000
+	}
+
+	county_modifier = {
+		religious_tax_mult = 0.1
+		supply_limit = 500		# BTWK
+		hostile_raid_time = 0.35
+	}
+
+	province_modifier = {
+		stationed_maa_toughness_add = 10
+		stationed_maa_toughness_mult = 0.2
+		stationed_maa_damage_add = 10
+		stationed_maa_damage_mult = 0.2
+		fort_level = 4
+		garrison_size = 2
+		travel_danger = -25
+	}
+
+	market_modifier = {
+		trade_good_iron_sell_price_mult = special_building_need_sell_price
+	}
+	ai_value = {
+		base = 10
+		modifier = { # Fill all building slots before going for special buildings
+			factor = 0
+			free_building_slots > 0
+		}
+		ai_special_district_modifier = { LEVEL = 1 }
+	}
+
+	on_complete = {
+		root = { save_scope_as = legendary_province }
+
+		county.holder = {
+			if = {
+				limit = {
+					has_trait = lifestyle_blademaster
+				}
+				add_trait_xp = {
+					trait = lifestyle_blademaster
+					value = 30
+				}
+			}
+			else = {
+				add_trait = lifestyle_blademaster
+				add_trait_xp = {
+					trait = lifestyle_blademaster
+					value = 30
+				}
+			}
+		}
+	}
+
+
+	trade_good_need = {
+		trade_good = trade_good_iron
+		amount = special_building_need_amount
+		can_be_filled_multiple_times = 5
+
+		modifiers = {
+			county_modifier = {
+				prosperity_growth_factor = special_building_need_prosperity
+			}
+		}
+	}
+
+	flag = travel_point_of_interest_martial
+}

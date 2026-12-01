@@ -3605,6 +3605,7 @@ BTWK_de_jure_setup = {
 BTWK_building_setup = {
 	effect = {
 		every_province = {
+			save_scope_as = current_province
 			if = {
 				limit = { 
 					has_holding_type = castle_holding
@@ -3614,11 +3615,24 @@ BTWK_building_setup = {
 					limit = { 
 						OR = {
 							duchy.title_capital_county.title_province = this # Is duchy capital
-							kingdom.title_capital_county.title_province = this # Is kingdom capital							
+							kingdom.title_capital_county.title_province = this # Is kingdom capital		
 						}
 					}	
-					add_building = castle_02
-				}					
+					holding_district = { add_building = castle_02 }
+				}
+				if = {
+					limit = { NOT = { province_has_district = walls_district } }
+					add_regular_district = walls_district
+				}	
+				if = {
+					limit = { has_building_or_higher = castle_02 }
+					random_built_regular_district = {
+						limit = { 
+							has_building = pb_walls_01
+						}
+						upgrade_building_effect = pb_walls_02
+					}
+				}
 				if = {
 					limit = {
 						OR = {
@@ -3628,13 +3642,12 @@ BTWK_building_setup = {
 							terrain = floodplains
 						}
 					}
-					add_building = curtain_walls_01
-					if = {
-						limit = { has_building_or_higher = castle_02 }
-						random = {
-							chance = 50
-							add_building = curtain_walls_02
+					random_built_regular_district = {
+						limit = { 
+							has_free_building_slot = yes
+							can_have_building = outer_walls_1
 						}
+						add_building = outer_walls_1
 					}
 				}
 				else_if = {
@@ -3643,32 +3656,17 @@ BTWK_building_setup = {
 							terrain = taiga
 							terrain = forest
 							terrain = jungle
-						}
-					}
-					add_building = ramparts_01
-					if = {
-						limit = { has_building_or_higher = castle_02 }
-						random = {
-							chance = 50
-							add_building = ramparts_02
-						}
-					}
-				}
-				else_if = {
-					limit = {
-						OR = {
 							terrain = mountains
 							terrain = desert_mountains
 							terrain = hills
 						}
 					}
-					add_building = hill_forts_01
-					if = {
-						limit = { has_building_or_higher = castle_02 }
-						random = {
-							chance = 50
-							add_building = hill_forts_02
+					random_built_regular_district = {
+						limit = { 
+							has_free_building_slot = yes
+							can_have_building = ramparts_1
 						}
+						add_building = ramparts_1
 					}
 				}
 			}
@@ -3682,18 +3680,40 @@ BTWK_building_setup = {
 						terrain = hills
 					}
 				}
-				add_building = hill_forts_01
-				random = {
-					chance = 50
-					add_building = hill_forts_02
+				if = {
+					limit = { NOT = { province_has_district = walls_district } }
+					add_regular_district = walls_district
+				}
+				random_built_regular_district = {
+					limit = { 
+						has_free_building_slot = yes
+						can_have_building = ramparts_1
+					}
+					add_building = ramparts_1
 				}
 			}
 			if = {
 				limit = { 
 					has_holding_type = tribal_holding
-					title_province = { geographical_region = btwk_world_britannia }
+					geographical_region = btwk_world_britannia
 				}
-				add_building = palisades_01
+				if = {
+					limit = { NOT = { province_has_district = tribal_military_district } }
+					add_regular_district = tribal_military_district
+				}
+				random_built_regular_district = {
+					limit = { 
+						has_building = pb_tribal_military_01
+					}
+					upgrade_building_effect = pb_tribal_military_02
+				}
+				random_built_regular_district = {
+					limit = { 
+						has_free_building_slot = yes
+						can_have_building = fortified_holds_1
+					}
+					add_building = fortified_holds_1
+				}
 				if = {
 					limit = { 
 						OR = {
@@ -3701,20 +3721,107 @@ BTWK_building_setup = {
 							kingdom.title_capital_county.title_province = this # Is kingdom capital							
 						}
 					}	
-					add_building = palisades_02
+					random_built_regular_district = {
+						limit = { 
+							has_building = fortified_holds_1
+						}
+						upgrade_building_effect = fortified_holds_2
+					}
 				}
-				random = {					
+				random = {
 					chance = 50
-					add_building = war_camps_01
+					build_or_upgrade_random_district_building = tribal_military_district
+				}
+				random = {
+					chance = 67
+					if = {
+						limit = { NOT = { province_has_district = tribal_economy_prestige_district } }
+						add_regular_district = tribal_economy_prestige_district
+					}
 				}
 			}
 			
+			# This only adds and upgrades buildings - if you want more districts,
+			# then override the relevant script value in 00_building_values.txt
 			if = {
 				limit = { 
 					has_holding = yes
-					title_province = { geographical_region = btwk_world_britannia }
+					geographical_region = btwk_world_britannia
 				}
-				generate_building = yes
+				set_variable = {
+					name = num_additional_starting_buildings
+					value = 1
+				}
+			}
+			while = {
+				count = this.var:num_additional_starting_buildings
+				random_list = {
+					25 = {
+						trigger = {
+							resource_district = {
+								OR = {
+									free_building_slots >= 1
+									any_district_building = {
+										include_inactive = yes
+										can_building_be_upgraded = yes
+									}
+								}
+							}
+						}
+						resource_district = {
+							save_scope_as = district_to_build_in
+						}
+					}
+					20 = {
+						trigger = {
+							holding_district = {
+								OR = {
+									free_building_slots >= 1
+									any_district_building = {
+										include_inactive = yes
+										can_building_be_upgraded = yes
+									}
+								}
+							}
+						}
+						holding_district = {
+							save_scope_as = district_to_build_in
+						}
+					}
+					55 = {
+						trigger = {
+							any_built_regular_district = {
+								OR = {
+									free_building_slots >= 1
+									any_district_building = {
+										include_inactive = yes
+										can_building_be_upgraded = yes
+									}
+								}
+							}
+						}
+						random_built_regular_district = {
+							limit = {
+								OR = {
+									free_building_slots >= 1
+									any_district_building = {
+										include_inactive = yes
+										can_building_be_upgraded = yes
+									}
+								}
+							}
+							save_scope_as = district_to_build_in
+						}
+					}
+				}
+				if = {
+					limit = { exists = scope:district_to_build_in }
+					build_or_upgrade_random_district_building = { district = scope:district_to_build_in }
+				}
+				else_if = {
+					limit = { exists = scope:new_district_type }
+					add_regular_district = scope:new_district_type
+				}
 			}
 		}
 		
@@ -3775,15 +3882,31 @@ BTWK_laeti_setup = {
 					modifier = laeti_settlement 
 					years = 100 
 				}
-				add_building = palisades_01
-				add_building = war_camps_01
-				random_list = {
-					50 = {
-						add_building = palisades_02
+				if = {
+					limit = { NOT = { province_has_district = tribal_military_district } }
+					add_regular_district = tribal_military_district
+				}
+				random_built_regular_district = {
+					limit = { 
+						has_building = pb_tribal_military_01
 					}
-					50 = {
-						add_building = war_camps_02
+					upgrade_building_effect = pb_tribal_military_02
+				}
+				random_built_regular_district = {
+					limit = { 
+						has_free_building_slot = yes
+						can_have_building = fortified_holds_1
 					}
+					add_building = fortified_holds_1
+					upgrade_building_effect = fortified_holds_2
+				}
+				random_built_regular_district = {
+					limit = { 
+						has_free_building_slot = yes
+						can_have_building = warrior_households_1
+					}
+					add_building = warrior_households_1
+					upgrade_building_effect = warrior_households_2
 				}
 			}
 			create_maa_regiment = {
@@ -3813,8 +3936,35 @@ BTWK_laeti_setup = {
 					modifier = laeti_settlement 
 					years = 100 
 				}
-				add_building = palisades_01
-				add_building = war_camps_01
+				if = {
+					limit = { NOT = { province_has_district = tribal_military_district } }
+					add_regular_district = tribal_military_district
+				}
+				random_built_regular_district = {
+					limit = { 
+						has_building = pb_tribal_military_01
+					}
+					upgrade_building_effect = pb_tribal_military_02
+				}
+				random_built_regular_district = {
+					limit = { 
+						has_free_building_slot = yes
+						can_have_building = fortified_holds_1
+					}
+					add_building = fortified_holds_1
+					upgrade_building_effect = fortified_holds_2
+				}
+				random_built_regular_district = {
+					limit = { 
+						has_free_building_slot = yes
+						can_have_building = warrior_households_1
+					}
+					add_building = warrior_households_1
+					random = {
+						chance = 50
+						upgrade_building_effect = warrior_households_2
+					}
+				}
 			}
 			create_maa_regiment = {
 				type = light_footmen

@@ -96,17 +96,18 @@ BTWK_should_become_germanic_government_trigger = {
 }
 
 BTWK_reform_from_pre_feudal_innovations_trigger = {
-	custom_description = { #You need to have 75% of all era 2 innovations
+	custom_description = { #You need to have 60% of all era 2 innovations
 		text = has_75_pc_of_era_2_innovations
 		culture = {
 			calc_true_if = {
-				amount >= 11
+				amount >= 12
 				has_innovation = innovation_battlements
 				has_innovation = innovation_mangonel
 				has_innovation = innovation_burhs
 				has_innovation = innovation_house_soldiers
 				has_innovation = innovation_horseshoes
 				has_innovation = innovation_sappers
+				has_innovation = innovation_riveted_mail
 				has_innovation = innovation_hereditary_rule
 				has_innovation = innovation_manorialism
 				has_innovation = innovation_prosperity_02
@@ -115,45 +116,38 @@ BTWK_reform_from_pre_feudal_innovations_trigger = {
 				has_innovation = innovation_chronicle_writing
 				has_innovation = innovation_armilary_sphere
 				has_innovation = innovation_baliffs
+				has_innovation = innovation_heavy_plow
+				has_innovation = innovation_prospecting
+				has_innovation = innovation_coppicing
+				has_innovation = innovation_monasticism
+				has_innovation = innovation_craft_ordinances
 			}
 		}
 	}
 }
 
 BTWK_reform_from_tribal_unreformed_pagan_innovations_trigger = {
+	culture = { has_cultural_era_or_later = culture_era_early_medieval }
 	custom_description = { #You need to have 25% of all era 2 innovations
 		text = has_25_pc_of_era_2_innovations
 		subject = root.culture
 		culture = {
-			calc_true_if = {
-				amount >= 4
-				has_innovation = innovation_battlements
-				has_innovation = innovation_mangonel
-				has_innovation = innovation_burhs
-				has_innovation = innovation_house_soldiers
-				has_innovation = innovation_horseshoes
-				has_innovation = innovation_sappers
-				has_innovation = innovation_hereditary_rule
-				has_innovation = innovation_manorialism
-				has_innovation = innovation_prosperity_02
-				has_innovation = innovation_currency_02
-				has_innovation = innovation_royal_prerogative
-				has_innovation = innovation_chronicle_writing
-				has_innovation = innovation_armilary_sphere
-				has_innovation = innovation_baliffs
+			any_known_innovation = {
+				count >= 19
+				# innovation_is_regional = no
 			}
 		}
 	}
 }
 
 BTWK_reform_from_tribal_innovations_trigger = {
-	custom_description = { #You need to have at least 14 innovations total
+	custom_description = { #You need to have at least 15 innovations total
 		text = has_80_pc_of_tribal_innovations
 		subject = this.culture
 		culture = {
 			any_known_innovation = {
-				count >= 14
-				innovation_is_regional = no
+				count >= 15
+				# innovation_is_regional = no
 			}
 		}
 	}
@@ -225,6 +219,9 @@ BTWK_government_type_is_hidden_trigger = {
 			this = government_type:germanic_no_dlc_government
 			BTWK_admin_gov_enabled_trigger = yes
 		}
-		this = government_type:landless_adventurer_government_bm_placeholder
 	}
+}
+
+BTWK_county_can_create_republic_trigger = {
+	always = no		# For now
 }
