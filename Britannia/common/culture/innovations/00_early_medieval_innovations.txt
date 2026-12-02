@@ -32,6 +32,11 @@
 @coins = "gfx/interface/icons/culture_innovations/innovation_welfare_01.dds"
 @welfare_2 = "gfx/interface/icons/culture_innovations/innovation_welfare_02.dds"
 @misc_inventions = "gfx/interface/icons/culture_innovations/innovation_misc_inventions.dds"
+@coinage = "gfx/interface/icons/culture_innovations/innovation_coinage.dds"
+@horseshoes = "gfx/interface/icons/culture_innovations/innovation_horseshoes.dds"
+@cloud_ladder = "gfx/interface/icons/culture_innovations/innovation_auh_cloud_ladder.dds"
+@cupellation = "gfx/interface/icons/culture_innovations/innovation_cupellation.dds"
+@welfare_02 = "gfx/interface/icons/culture_innovations/innovation_welfare_02.dds"
 @advanced_bowmaking = "gfx/interface/icons/culture_innovations/innovation_advanced_bowmaking.dds"
 @knighthood = "gfx/interface/icons/culture_innovations/innovation_knighthood.dds"
 @heraldry = "gfx/interface/icons/culture_innovations/innovation_heraldry.dds"
@@ -44,6 +49,9 @@
 @navigator = "gfx/interface/icons/culture_innovations/gdp_innovation_navigator.dds"
 @miner = "gfx/interface/icons/culture_innovations/gdp_innovation_miner.dds"
 @merchant = "gfx/interface/icons/culture_innovations/gdp_innovation_merchant_deal.dds"
+@heavy_plow = "gfx/interface/icons/culture_innovations/gdp_innovation_heavy_plow.dds"
+@coppicing = "gfx/interface/icons/culture_innovations/gdp_innovation_coppicing.dds"
+@stockfisk = "gfx/interface/icons/culture_innovations/gdp_innovation_stockfish.dds"
 
 @camel = "gfx/interface/icons/culture_innovations/innovation_camel.dds"
 @elephant = "gfx/interface/icons/culture_innovations/innovation_elephant.dds"
@@ -621,6 +629,26 @@ innovation_prospecting = {
 	}
 }
 
+innovation_coppicing = {
+	skill = stewardship
+	group = culture_group_civic
+	culture_era = culture_era_early_medieval
+	icon = @coppicing
+
+	county_modifier = {
+		woodland_tax_mult = 0.05
+	}
+
+	custom = unlock_coppicing_buildings
+
+	flag = global_regular
+	flag = early_medieval_era_regular
+	
+	ai_weight_for_fascination = {
+		value = 100
+	}
+}
+
 innovation_monasticism = {
 	skill = learning
 	group = culture_group_civic
@@ -636,6 +664,34 @@ innovation_monasticism = {
 	}
 
 	custom = unlock_monasticism_buildings
+
+	flag = global_regular
+	flag = early_medieval_era_regular
+	
+	ai_weight_for_fascination = {
+		value = 100
+		if = {
+			limit = {
+				NOT = {
+					has_cultural_era_or_later = culture_era_early_medieval
+				}
+			}
+			multiply = 0
+		}
+	}
+}
+
+innovation_craft_ordinances = {		# Self-Sufficient Production (?)
+	skill = stewardship
+	group = culture_group_civic
+	culture_era = culture_era_early_medieval
+	icon = @weaver
+
+	county_modifier = {
+		artisan_tax_mult = 0.05
+	}
+
+	custom = unlock_craft_ordinances_buildings
 
 	flag = global_regular
 	flag = early_medieval_era_regular

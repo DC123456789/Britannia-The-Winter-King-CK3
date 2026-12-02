@@ -205,36 +205,23 @@ innovation_knighthood = { #Palatial Schools
 	}
 }
 
-innovation_advanced_bowmaking = { #Stirrups
+innovation_advanced_bowmaking = {
 	skill = learning
 	group = culture_group_military
 	culture_era = culture_era_high_medieval
-	icon = @weapons_and_armor_01
-
-
-	maa_upgrade = {
-		type = sahel_horsemen
-		pursuit = 20
-		damage = 5
-	}
-	maa_upgrade = {
-		type = light_horsemen
-		pursuit = 20
-		damage = 5
-	}
-	maa_upgrade = {
-		type = armored_horsemen
-		pursuit = 20
-		damage = 5
-	}
-	maa_upgrade = {
-		type = gothic_heavy_cavalry
-		pursuit = 20
-		damage = 5
-	}
-
+	icon = @advanced_bowmaking
+	
+	custom = unlock_maa_crossbowmen
+	custom = unlock_advanced_bowmaking_buildings
 
 	custom = eligible_accolade_crossbower_attribute
+
+	character_modifier = {
+		archers_damage_mult = 0.05
+		archers_maintenance_mult = 0.05
+		archer_cavalry_damage_mult = 0.05
+		archer_cavalry_maintenance_mult = 0.05
+	}
 
 	flag = global_regular
 	flag = high_medieval_era_regular
@@ -252,38 +239,38 @@ innovation_advanced_bowmaking = { #Stirrups
 	}
 }
 
-#innovation_coat_of_plates = {
-#	skill = martial
-#	group = culture_group_military
-#	culture_era = culture_era_high_medieval
-#	icon = @weapons_and_armor_02
-#
-#	character_modifier = {
-#		heavy_infantry_toughness_mult = 0.05
-#		heavy_infantry_maintenance_mult = 0.05
-#		pikemen_toughness_mult = 0.05
-#		pikemen_maintenance_mult = 0.05
-#		heavy_cavalry_toughness_mult = 0.05
-#		heavy_cavalry_maintenance_mult = 0.05
-#		elephant_cavalry_toughness_mult = 0.05
-#		elephant_cavalry_maintenance_mult = 0.05
-#	}
-#
-#	flag = global_regular
-#	flag = high_medieval_era_regular
-#	
-#	ai_weight_for_fascination = {
-#		value = 100
-#		if = {
-#			limit = {
-#				NOT = {
-#					has_cultural_era_or_later = culture_era_high_medieval
-#				}
-#			}
-#			multiply = 0
-#		}
-#	}
-#}
+innovation_coat_of_plates = {		# Stirrups
+	skill = martial
+	group = culture_group_military
+	culture_era = culture_era_high_medieval
+	icon = @weapons_and_armor_02
+
+	character_modifier = {
+		heavy_infantry_toughness_mult = 0.05
+		heavy_infantry_maintenance_mult = 0.05
+		pikemen_toughness_mult = 0.05
+		pikemen_maintenance_mult = 0.05
+		heavy_cavalry_toughness_mult = 0.05
+		heavy_cavalry_maintenance_mult = 0.05
+		elephant_cavalry_toughness_mult = 0.05
+		elephant_cavalry_maintenance_mult = 0.05
+	}
+
+	flag = global_regular
+	flag = high_medieval_era_regular
+	
+	ai_weight_for_fascination = {
+		value = 100
+		if = {
+			limit = {
+				NOT = {
+					has_cultural_era_or_later = culture_era_high_medieval
+				}
+			}
+			multiply = 0
+		}
+	}
+}
 
 #culture_group_civic
 innovation_heraldry = { #High Partition
@@ -572,50 +559,22 @@ innovation_currency_03 = { #Minting Reform
 	}
 }
 
-#innovation_blast_furnaces = {
-#	skill = learning
-#	group = culture_group_civic
-#	culture_era = culture_era_high_medieval
-#	icon = @dragon_kiln
-#
-#	county_modifier = {
-#		trade_good_iron_production_mult = 0.2
-#		mining_tax_mult = 0.025
-#	}
-#
-#	custom = unlock_blast_furnace_building
-#
-#	flag = global_regular
-#	flag = high_medieval_era_regular
-#	
-#	ai_weight_for_fascination = {
-#		value = 100
-#		if = {
-#			limit = {
-#				NOT = {
-#					has_cultural_era_or_later = culture_era_high_medieval
-#				}
-#			}
-#			multiply = 0
-#		}
-#	}
-#}
-
-innovation_pilot_books = {
+innovation_blast_furnaces = {
 	skill = learning
 	group = culture_group_civic
 	culture_era = culture_era_high_medieval
-	icon = @navigator
+	icon = @dragon_kiln
 
-	character_modifier = {
-		trade_route_length_add = 2
+	potential = {
+		always = no		# BTWK Disabled
 	}
 
 	county_modifier = {
-		maritime_tax_mult = 0.025
+		trade_good_iron_production_mult = 0.2
+		mining_tax_mult = 0.025
 	}
-	
-	custom = unlock_pilot_books_buildings
+
+	custom = unlock_blast_furnace_building
 
 	flag = global_regular
 	flag = high_medieval_era_regular
@@ -633,48 +592,59 @@ innovation_pilot_books = {
 	}
 }
 
-innovation_bricks = {
-	skill = stewardship
+innovation_merchant_law = {
+	skill = diplomacy
 	group = culture_group_civic
 	culture_era = culture_era_high_medieval
-	icon = @civil_construction_2
+	icon = @merchant
 
 	character_modifier = {
+		trade_competitiveness_mult = 0.05
+	}
+
+	county_modifier = {
+		commerce_tax_mult = 0.025
+	}
+
+	custom = unlock_merchant_law_buildings
+
+	flag = global_regular
+	flag = high_medieval_era_regular
+	
+	ai_weight_for_fascination = {
+		value = 100
+		if = {
+			limit = {
+				NOT = {
+					has_cultural_era_or_later = culture_era_high_medieval
+				}
+			}
+			multiply = 0
+		}
+	}
+}
+
+innovation_vaulting = {
+	skill = learning
+	group = culture_group_civic
+	culture_era = culture_era_high_medieval
+	icon = @civil_construction_1
+
+	character_modifier = {
+		urban_housing_district_district_build_speed = -0.05
+		market_district_district_build_speed = -0.05
+		guild_district_district_build_speed = -0.05
+		temple_district_district_build_speed = -0.05
+		entertainment_district_district_build_speed = -0.05
+		patrician_district_district_build_speed = -0.05
 		trade_capacity_add = 2
-		urban_housing_district_district_build_speed = -0.1
-		temple_district_district_build_speed = -0.1
-		patrician_district_district_build_speed = -0.1
 	}
-
-	custom = unlock_bricks_buildings
-
-	flag = global_regular
-	flag = high_medieval_era_regular
-	
-	ai_weight_for_fascination = {
-		value = 100
-		if = {
-			limit = {
-				NOT = {
-					has_cultural_era_or_later = culture_era_high_medieval
-				}
-			}
-			multiply = 0
-		}
-	}
-}
-
-innovation_craft_ordinances = {
-	skill = stewardship
-	group = culture_group_civic
-	culture_era = culture_era_high_medieval
-	icon = @weaver
 
 	county_modifier = {
-		artisan_tax_mult = 0.05
+		trade_good_stone_production_mult = 0.2
 	}
 
-	custom = unlock_craft_ordinances_buildings
+	custom = unlock_vaulting_buildings
 
 	flag = global_regular
 	flag = high_medieval_era_regular
