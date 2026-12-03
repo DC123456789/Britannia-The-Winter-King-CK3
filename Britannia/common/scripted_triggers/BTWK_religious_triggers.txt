@@ -141,3 +141,42 @@ BTWK_can_be_elected_pope_trigger = {
 		always = no
 	}
 }
+
+BTWK_can_use_find_follower_of_faith_scheme_on_faith = {
+	save_temporary_scope_as = trigger_char
+	$TARGET_FAITH$ = { save_temporary_scope_as = target }
+	NOT = { faith = scope:target }
+	OR = {
+		AND = {
+			scope:target = { 
+				is_dead_faith = yes
+				NOR = {
+					has_variable = block_conversion
+					has_variable = block_conversion_till_founded
+				}
+				trigger_if = {
+					limit = { has_doctrine_group = ethnic_faith_doctrine }
+					any_faith_rite = {
+						NOT = {
+							is_wrong_culture_for_ethnic_rite_trigger = {
+								RITE = this
+								CULTURE = scope:trigger_char.culture
+							}
+						}
+					}
+				}
+			}
+			learning >= high_skill_rating
+			OR = {
+				has_trait = theologian
+				has_trait = lifestyle_mystic
+				has_trait = lunatic
+				has_trait = erudite
+				has_trait = witch
+			}
+		}
+		any_realm_county = {
+			faith = scope:target
+		}
+	}
+}
