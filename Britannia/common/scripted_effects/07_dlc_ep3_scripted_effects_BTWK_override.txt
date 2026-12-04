@@ -131,10 +131,21 @@ ep3_become_landed_transfer_effect = {
 		}
 	}
 	# TRANSFER
-	create_title_and_vassal_change = {
-		type = $TYPE$
-		add_claim_on_loss = yes
-		save_scope_as = title_change
+	# Sellers agreed to the transfer, so they get no claim on what they sold
+	if = {
+		limit = { scope:ascended_throne_value = flag:purchased }
+		create_title_and_vassal_change = {
+			type = $TYPE$
+			add_claim_on_loss = no
+			save_scope_as = title_change
+		}
+	}
+	else = {
+		create_title_and_vassal_change = {
+			type = $TYPE$
+			add_claim_on_loss = yes
+			save_scope_as = title_change
+		}
 	}
 	# SAVE PREVIOUS HOLDER
 	scope:target.holder ?= { save_scope_as = old_holder }
@@ -475,6 +486,7 @@ admin_change_government_effect = {
 	else_if = {
 		limit = {
 			is_independent_ruler = no
+			tgp_can_become_japanese_feudal_trigger = yes
 			OR = {
 				liege = { government_has_flag = government_is_japan_feudal }
 				# AND = {

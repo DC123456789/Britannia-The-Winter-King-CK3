@@ -344,8 +344,8 @@ task_conversion = {
 							OR = {
 								NOT = { has_variable = associated_county }
 								AND = {
-									has_variable = converted_development
-									var:converted_development <= 0
+									has_variable = converted_prosperity
+									var:converted_prosperity <= 0
 								}
 							}
 						}
@@ -585,6 +585,15 @@ task_fabricate_claim = {
 
 	effect_desc = {
 		desc = task_fabricate_claim_effect_desc
+		triggered_desc = {
+			trigger = {
+				scope:councillor_liege = {
+					government_has_flag = government_is_republic
+					NOT = { has_realm_law = republican_despot_succession_law }
+				}
+			}
+			desc = task_fabricate_claim_republic_warning
+		}
 
 		desc = {
 			desc = council_task_possible_side_effects

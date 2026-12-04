@@ -10,6 +10,7 @@ merchant_purchase_land_interaction = {
 	interface_priority = 30
 	icon = purchase_land_interaction
 	desc = merchant_purchase_land_interaction_desc
+	common_interaction = yes
 	target_type = title
 	target_filter = recipient_de_jure_titles
 
@@ -30,7 +31,7 @@ merchant_purchase_land_interaction = {
 			}
 			triggered_desc = {
 				trigger = {
-					scope:recipient.top_liege != this
+					scope:recipient = { is_independent_ruler = no }
 					scope:target = {
 						trigger_if = {
 							limit = { tier = tier_duchy }
@@ -86,15 +87,8 @@ merchant_purchase_land_interaction = {
 		}
 		scope:recipient = {
 			is_landed = yes
-			# Need to own the land/cannot directly buy a governorship (merchant_procure_estate_interaction first)
-			NOR = {
-				government_has_flag = government_is_administrative
-				government_has_flag = government_is_japan_administrative
-				government_has_flag = government_is_japan_feudal
-				government_has_flag = government_is_celestial
-				government_has_flag = government_is_meritocratic
-				government_has_flag = government_is_republic # use merchant_join_republic_interaction instead
-			}
+			# Administrative-type realms need permission (merchant_request_land_purchase_permission_interaction), checked in is_valid_showing_failures_only
+			NOT = { government_has_flag = government_is_republic } # use merchant_join_republic_interaction instead
 		}
 	}
 
@@ -239,6 +233,30 @@ merchant_purchase_land_interaction = {
 							barony.trade_market ?= scope:company_market_temp
 						}
 					}
+				}
+			}
+		}
+		trigger_if = {
+			limit = {
+				scope:recipient = { gdp_merchant_land_purchase_requires_permission_trigger = yes }
+			}
+			custom_description = {
+				text = merchant_purchase_land_permission_needed_tt
+				object = scope:recipient.top_liege
+				gdp_merchant_has_land_purchase_permission_trigger = {
+					MERCHANT = scope:actor
+					RULER = scope:recipient.top_liege
+				}
+			}
+			# Republic charters are already county-only
+			trigger_if = {
+				limit = {
+					exists = scope:target
+					scope:noble_standing = yes
+				}
+				custom_description = {
+					text = merchant_purchase_land_admin_county_only_tt
+					scope:target.tier = tier_county
 				}
 			}
 		}

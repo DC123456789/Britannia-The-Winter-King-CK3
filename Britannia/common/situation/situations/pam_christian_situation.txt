@@ -787,7 +787,19 @@ the_christian_church = {
 						NOT = { has_global_variable = pam_great_schism_decision_taken }
 						var:pam_great_schism_status ?= flag:ongoing
 					}
-					pam_create_great_schism_effect = yes
+					if = { # Reset if there is some strangeness
+						limit = {
+							exists = title:k_papal_state.holder
+							title:k_orthodox.holder.rite ?= title:k_papal_state.holder.rite
+						}
+						set_variable = {
+							name = pam_great_schism_status
+							value = flag:threshold_reached
+						}
+					}
+					else = { # Otherwise we just get schizzy with it
+						pam_create_great_schism_effect = yes
+					}
 				}
 			}
 		}

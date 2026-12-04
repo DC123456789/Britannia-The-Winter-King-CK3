@@ -62,6 +62,11 @@ gdp_adopt_republic_government_decision = {
 		sub_realm_size < 25 # Large realm should just become admin instead
 		capital_province = {
 			province_size_level >= 3
+			OR = {
+				has_holding_type = city_holding
+				has_holding_type = castle_holding
+				has_holding_type = temple_citadel_holding
+			}
 		}
 		OR = {
 			is_independent_ruler = yes
@@ -171,30 +176,7 @@ gdp_adopt_republican_ways_decision = {
 		}
 		highest_held_title_tier < tier_kingdom
 		capital_province.province_size_level >= 3
-		custom_description = { #You need to have 70% of all (non-regional/unique) tribal innovations!
-			text = has_all_tribal_innovations
-			subject = root.culture
-			culture = {
-				calc_true_if = {
-					amount >= 10
-					has_innovation = innovation_motte
-					has_innovation = innovation_catapult
-					has_innovation = innovation_barracks
-					has_innovation = innovation_mustering_grounds
-					has_innovation = innovation_bannus
-					has_innovation = innovation_quilted_armor
-					has_innovation = innovation_pattern_welding
-					has_innovation = innovation_gavelkind
-					has_innovation = innovation_crop_rotation
-					has_innovation = innovation_city_planning
-					has_innovation = innovation_casus_belli
-					has_innovation = innovation_plenary_assemblies
-					has_innovation = innovation_ledger
-					has_innovation = innovation_prosperity_01
-					has_innovation = innovation_currency_01
-				}
-			}
-		}
+		BTWK_reform_from_tribal_innovations_trigger = yes
 		OR = {
 			is_independent_ruler = yes
 			trigger_if = {
