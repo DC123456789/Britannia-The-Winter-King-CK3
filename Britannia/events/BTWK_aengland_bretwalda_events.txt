@@ -330,6 +330,7 @@ BTWK_aengland_bretwalda.0003 = {
 	type = character_event
 	content_source = dlc_BTWK
 	window = fullscreen_event
+	queue_icon = "gfx/interface/icons/culture_tradition/4-items/crown.dds"
 	title = BTWK_aengland_bretwalda.0003.t
 	desc = {
 		first_valid = {
@@ -630,6 +631,17 @@ BTWK_aengland_bretwalda.0021 = {
 						value = {
 							value = scope:former_bretwalda.var:aengland_bretwalda_hegemony_score
 							multiply = BTWK_aengland_bretwalda_hegemony_score_multiplier_on_succession
+						}
+					}
+				}
+				# Loses a lot of their personal hegemony score if still landed
+				if = {
+					limit = { is_landed = yes }
+					change_variable = {
+						name = aengland_bretwalda_hegemony_score
+						subtract = {
+							value = this.var:aengland_bretwalda_hegemony_score
+							multiply = 0.5
 						}
 					}
 				}

@@ -27,12 +27,20 @@
 @gunpowder = "gfx/interface/icons/culture_innovations/innovation_gunpowder.dds"
 @innovation_farm = "gfx/interface/icons/culture_innovations/innovation_farm.dds"
 @coins = "gfx/interface/icons/culture_innovations/innovation_welfare_01.dds"
+@welfare_2 = "gfx/interface/icons/culture_innovations/innovation_welfare_02.dds"
 @misc_inventions = "gfx/interface/icons/culture_innovations/innovation_misc_inventions.dds"
 @advanced_bowmaking = "gfx/interface/icons/culture_innovations/innovation_advanced_bowmaking.dds"
 @gunpowder_02 = "gfx/interface/icons/culture_innovations/innovation_bombards.dds"
 @sappers = "gfx/interface/icons/culture_innovations/innovation_sappers.dds"
 @plate_armor = "gfx/interface/icons/culture_innovations/innovation_plate_armor.dds"
 @fire_dragon = "gfx/interface/icons/culture_innovations/innovation_auh_cannon.dds"
+@sericulture = "gfx/interface/icons/culture_innovations/innovation_sericulture.dds"
+@compass = "gfx/interface/icons/culture_innovations/innovation_compass.dds"
+@weaver = "gfx/interface/icons/culture_innovations/gdp_innovation_persian_weaver.dds"
+@wine = "gfx/interface/icons/culture_innovations/gdp_innovation_wine.dds"
+@navigator = "gfx/interface/icons/culture_innovations/gdp_innovation_navigator.dds"
+@miner = "gfx/interface/icons/culture_innovations/gdp_innovation_miner.dds"
+@merchant = "gfx/interface/icons/culture_innovations/gdp_innovation_merchant_deal.dds"
 
 @camel = "gfx/interface/icons/culture_innovations/innovation_camel.dds"
 @elephant = "gfx/interface/icons/culture_innovations/innovation_elephant.dds"
@@ -101,9 +109,9 @@ innovation_royal_armory = { #Baileys
 	group = culture_group_military
 	culture_era = culture_era_late_medieval
 	icon = @levy_building
-	
+
 	custom = unlock_late_medieval_military_buildings
-	
+
 	character_modifier = {
 		levy_reinforcement_rate = 0.15
 	}
@@ -129,13 +137,18 @@ innovation_standing_armies = { #Standardized Mercenary Contracts
 	group = culture_group_military
 	culture_era = culture_era_late_medieval
 	icon = @leadership_2
-	
+
 	character_modifier = {
 		men_at_arms_cap = 1
 		men_at_arms_limit = 3
 		men_at_arms_title_limit = 1
 	}
+
+	county_modifier = {
+		stationed_maa_control_value_mult = 0.1
+	}
 	custom = more_belligerents
+	custom = unlock_standing_armies_buildings
 
 	flag = global_regular
 	flag = late_medieval_era_regular
@@ -157,17 +170,79 @@ innovation_plate_armor = { #Advanced Bowmaking
 	skill = martial
 	group = culture_group_military
 	culture_era = culture_era_late_medieval
-	icon =  @advanced_bowmaking
-	
-	custom = unlock_maa_crossbowmen
-	unlock_building = workshops_01
-	#maa_upgrade = {
-	#	type = archers
-	#	damage = 3
-	#}
+	icon =  @plate_armor
+
+	character_modifier = {
+		heavy_infantry_toughness_mult = 0.1
+		heavy_infantry_maintenance_mult = 0.1
+		heavy_cavalry_toughness_mult = 0.1
+		heavy_cavalry_maintenance_mult = 0.1
+	}
 
 	flag = global_regular
 	flag = late_medieval_era_regular
+	
+	ai_weight_for_fascination = {
+		value = 100
+		if = {
+			limit = {
+				NOT = {
+					has_cultural_era_or_later = culture_era_late_medieval
+				}
+			}
+			multiply = 0
+		}
+	}
+}
+
+innovation_tempered_steel = {
+	skill = learning
+	group = culture_group_military
+	culture_era = culture_era_late_medieval
+	icon = @weapons_and_armor_02
+
+	character_modifier = {
+		heavy_infantry_damage_mult = 0.05
+		heavy_infantry_maintenance_mult = 0.05
+		pikemen_damage_mult = 0.05
+		pikemen_maintenance_mult = 0.05
+		heavy_cavalry_damage_mult = 0.05
+		heavy_cavalry_maintenance_mult = 0.05
+		gunpowder_damage_mult = 0.05
+		gunpowder_maintenance_mult = 0.05
+	}
+
+	flag = global_regular
+	flag = late_medieval_era_regular
+	
+	ai_weight_for_fascination = {
+		value = 100
+		if = {
+			limit = {
+				NOT = {
+					has_cultural_era_or_later = culture_era_late_medieval
+				}
+			}
+			multiply = 0
+		}
+	}
+}
+
+innovation_riveted_mail = {
+	skill = martial
+	group = culture_group_military
+	culture_era = culture_era_late_medieval
+	icon = @weapons_and_armor_01
+
+	character_modifier = {
+		heavy_infantry_toughness_mult = 0.05
+		heavy_infantry_maintenance_mult = 0.05
+		pikemen_toughness_mult = 0.05
+		pikemen_maintenance_mult = 0.05
+	}
+
+	flag = global_regular
+	flag = early_medieval_era_regular
 	
 	ai_weight_for_fascination = {
 		value = 100
@@ -239,6 +314,15 @@ innovation_arched_saddle = {
 
 	#custom = eligible_accolade_lancer_attribute
 
+	character_modifier = {
+		heavy_cavalry_toughness_mult = 0.05
+		heavy_cavalry_maintenance_mult = 0.05
+		archer_cavalry_toughness_mult = 0.05
+		archer_cavalry_maintenance_mult = 0.05
+		camel_cavalry_toughness_mult = 0.05
+		camel_cavalry_maintenance_mult = 0.05
+	}
+	
 	flag = global_regular
 	flag = late_medieval_era_regular
 	
@@ -260,12 +344,17 @@ innovation_cranes = { #Stone construction
 	group = culture_group_civic
 	culture_era = culture_era_late_medieval
 	icon = @civil_construction_2
-	
-	custom = unlock_late_medieval_economic_buildings
-	
+
 	character_modifier = {
-		build_speed = -0.10
+		build_speed = -0.15
 	}
+
+	county_modifier = {
+		trade_good_stone_production_mult = 0.25
+	}
+
+	flag = global_regular
+	flag = late_medieval_era_regular
 
 	flag = global_regular
 	flag = late_medieval_era_regular
@@ -291,6 +380,7 @@ innovation_noblesse_oblige = { #Armillary Sphere
 	
 	character_modifier = {
 		naval_movement_speed_mult = 0.25
+		trade_route_length_add = 1
 	}
 
 	flag = global_regular
@@ -316,15 +406,19 @@ innovation_rightful_ownership = { #Divine Right
 	icon = @leadership_1
 
 	character_modifier = {
-		title_creation_cost_mult = -0.2
 		short_reign_duration_mult = -0.1
 		monthly_piety_gain_mult = 0.1
+		title_creation_cost_mult = -0.2
+		monthly_control_change_when_below_baseline_mult = 0.1
 	}
 	
 	#custom = unlock_palatinate_contract
 	custom = cb_discount_prestige_10
 	custom = more_zealot
 	custom = more_glory_hounds
+
+	flag = global_regular
+	flag = late_medieval_era_regular
 	
 	ai_weight_for_fascination = {
 		value = 100
@@ -366,7 +460,7 @@ innovation_ermine_cloaks = { #Fiefs
 	}
 }
 
-innovation_court_officials = { #Manorialism
+innovation_court_officials = { #Capitularies (?)
 	skill = stewardship
 	group = culture_group_civic
 	culture_era = culture_era_late_medieval
@@ -377,7 +471,13 @@ innovation_court_officials = { #Manorialism
 		tax_slot_add = 1
 	}
 	
+	county_modifier = {
+		agricultural_tax_mult = 0.025
+	}
+	
 	custom = more_parochial
+	
+	custom = unlock_court_officials_buildings
 
 	flag = global_regular
 	flag = late_medieval_era_regular
@@ -395,7 +495,7 @@ innovation_court_officials = { #Manorialism
 	}
 }
 
-innovation_development_04 = { #Three Field Rotation
+innovation_prosperity_04 = { #Three Field Rotation
 	skill = stewardship
 	group = culture_group_civic
 	culture_era = culture_era_late_medieval
@@ -403,9 +503,14 @@ innovation_development_04 = { #Three Field Rotation
 
 	custom = reduce_develop_county_penalty_04
 	custom = more_parochial
+	custom = unlock_prosperity_04_buildings
 
 	flag = global_regular
 	flag = late_medieval_era_regular
+	
+	county_modifier = {
+		trade_category_cereals_production_mult = 0.10
+	}
 	
 	ai_weight_for_fascination = {
 		value = 100
@@ -425,9 +530,10 @@ innovation_currency_04 = { #Carrucas
 	group = culture_group_civic
 	culture_era = culture_era_late_medieval
 	icon = @civil_construction_1
+	custom = unlock_currency_04_buildings
 
 	character_modifier = {
-		development_growth_factor = 0.1
+		prosperity_growth_factor = 0.10
 	}
 
 	flag = global_regular
@@ -435,6 +541,187 @@ innovation_currency_04 = { #Carrucas
 	
 	ai_weight_for_fascination = {
 		value = 100
+		if = {
+			limit = {
+				NOT = {
+					has_cultural_era_or_later = culture_era_late_medieval
+				}
+			}
+			multiply = 0
+		}
+	}
+}
+
+innovation_putting_out_system = { # Manorialism
+	skill = stewardship
+	group = culture_group_civic
+	culture_era = culture_era_late_medieval
+	icon = @weaver
+
+	character_modifier = {
+		villages_district_district_build_gold_cost = -0.1
+	}
+
+	county_modifier = {
+		trade_category_guild_goods_production_mult = 0.25
+	}
+
+	custom = unlock_putting_out_system_buildings
+
+	flag = global_regular
+	flag = late_medieval_era_regular
+	
+	ai_weight_for_fascination = {
+		value = 100
+		if = {
+			limit = {
+				NOT = {
+					has_cultural_era_or_later = culture_era_late_medieval
+				}
+			}
+			multiply = 0
+		}
+	}
+}
+
+innovation_pilot_books = {
+	skill = learning
+	group = culture_group_civic
+	culture_era = culture_era_late_medieval
+	icon = @navigator
+
+	character_modifier = {
+		trade_route_length_add = 2
+	}
+
+	county_modifier = {
+		maritime_tax_mult = 0.025
+	}
+	
+	custom = unlock_pilot_books_buildings
+
+	flag = global_regular
+	flag = late_medieval_era_regular
+	
+	ai_weight_for_fascination = {
+		value = 100
+		if = {
+			limit = {
+				NOT = {
+					has_cultural_era_or_later = culture_era_late_medieval
+				}
+			}
+			multiply = 0
+		}
+	}
+}
+
+innovation_deep_mining = {
+	skill = learning
+	group = culture_group_civic
+	culture_era = culture_era_late_medieval
+	icon = @miner
+
+	county_modifier = {
+		mining_tax_mult = 0.025
+		trade_category_minerals_production_mult = 0.25
+	}
+
+	custom = unlock_deep_mining_buildings
+
+	flag = global_regular
+	flag = late_medieval_era_regular
+	
+	ai_weight_for_fascination = {
+		value = 100
+		if = {
+			limit = {
+				NOT = {
+					has_cultural_era_or_later = culture_era_late_medieval
+				}
+			}
+			multiply = 0
+		}
+	}
+}
+
+innovation_agronomy = {
+	skill = learning
+	group = culture_group_civic
+	culture_era = culture_era_late_medieval
+	icon = @innovation_farm
+
+	county_modifier = {
+		agricultural_tax_mult = 0.025
+		trade_category_cereals_production_mult = 0.25
+	}
+
+	custom = unlock_agronomy_buildings
+
+	flag = global_regular
+	flag = late_medieval_era_regular
+	
+	ai_weight_for_fascination = {
+		value = 100
+		if = {
+			limit = {
+				NOT = {
+					has_cultural_era_or_later = culture_era_late_medieval
+				}
+			}
+			multiply = 0
+		}
+	}
+}
+
+innovation_bricks = {
+	skill = stewardship
+	group = culture_group_civic
+	culture_era = culture_era_late_medieval
+	icon = @civil_construction_2
+
+	character_modifier = {
+		trade_capacity_add = 2
+		urban_housing_district_district_build_speed = -0.1
+		temple_district_district_build_speed = -0.1
+		patrician_district_district_build_speed = -0.1
+	}
+
+	custom = unlock_bricks_buildings
+
+	flag = global_regular
+	flag = late_medieval_era_regular
+	
+	ai_weight_for_fascination = {
+		value = 100
+		if = {
+			limit = {
+				NOT = {
+					has_cultural_era_or_later = culture_era_late_medieval
+				}
+			}
+			multiply = 0
+		}
+	}
+}
+
+innovation_glassmaking = {
+	skill = stewardship
+	group = culture_group_civic
+	culture_era = culture_era_late_medieval
+	icon = @wine
+
+	county_modifier = {
+		trade_good_glass_production_mult = 0.2
+	}
+
+	custom = unlocks_glassmakers_guild
+
+	flag = global_regular
+	flag = late_medieval_era_regular
+
+	ai_weight_for_fascination = {
+		value = 50
 		if = {
 			limit = {
 				NOT = {
@@ -459,8 +746,7 @@ innovation_currency_04 = { #Carrucas
 #		levy_size = 0.01 #Not that kind of levee!
 #		city_holding_build_speed = -0.1
 #		city_holding_holding_build_speed = -0.1
-#		development_growth_factor = 0.1
-#
+#		prosperity_growth_factor = 0.1
 #	}
 #
 #	flag = global_regional
@@ -483,8 +769,17 @@ innovation_currency_04 = { #Carrucas
 #	skill = intrigue
 #	group = culture_group_military
 #	culture_era = culture_era_late_medieval
-#	region = world_europe_south_italy
 #	icon = @maa_01
+#
+#	potential = {
+#		OR = {
+#			has_cultural_parameter = unlock_innovation_condottieri
+#			AND = {
+#				has_gdp_dlc_trigger = no
+#				has_cultural_pillar = heritage_latin
+#			}
+#		}
+#	}
 #	
 #	character_modifier = {
 #		same_culture_mercenary_hire_cost_mult = -0.25
@@ -494,8 +789,9 @@ innovation_currency_04 = { #Carrucas
 #		mercenary_count_mult = 1
 #	}
 #
-#	flag = global_regional
-#	flag = late_medieval_era_regional
+#	custom = unlock_maa_condottieri
+#
+#	flag = global_maa
 #	
 #	ai_weight_for_fascination = {
 #		value = 100

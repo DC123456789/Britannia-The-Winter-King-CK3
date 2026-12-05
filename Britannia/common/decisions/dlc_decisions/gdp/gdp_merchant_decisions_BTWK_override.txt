@@ -1,0 +1,394 @@
+﻿### Invite Merchants ###
+invite_merchants_decision = {
+	picture = { reference = "gfx/interface/illustrations/event_story/gdp_decision_become_merchant.dds" }
+	sort_order = 99
+
+	desc = invite_merchants_decision_desc
+	selection_tooltip = invite_merchants_decision_tooltip
+
+	cooldown = { years = 5 }
+
+	cost = {
+		gold = { value = major_gold_value }
+	}
+
+	ai_check_interval = 0
+
+	is_shown = {
+		# Landed
+		is_landed = yes
+	}
+
+	is_valid = {
+		government_is_not_tribal_trigger = yes
+		custom_tooltip = {
+			text = invite_merchants_decision_capital_full_tt
+			gdp_capital_province_merchant_count_value < invite_merchants_max_capital_merchants_value
+		}
+	}
+
+	is_valid_showing_failures_only = {
+		is_available_quick = {
+			adult = yes
+			at_war = no
+			imprisoned = no
+			incapable = no
+		}
+	}
+
+	effect = {
+		save_scope_as = new_patron
+		custom_tooltip = invite_merchants_decision_effect_1
+		custom_tooltip = {
+			text = invite_merchants_decision_effect_2
+			every_in_global_list = {
+				variable = merchants_tally
+				holder ?= {
+					if = {
+						limit = {
+							# AI Patrons only generate new merchants
+							scope:new_patron = { is_ai = no }
+							# Standard checks
+							government_has_flag = government_is_merchant
+							exists = domicile
+							exists = suzerain
+							is_available_quick = {
+								adult = yes
+								at_war = no
+								imprisoned = no
+								incapable = no
+							}
+							NOR = {
+								# Not already one your Beneficiary
+								suzerain = scope:new_patron
+								# Has not moved to any Patron recently
+								has_character_flag = entice_merchant_cooldown
+								# Not in queue to be asked to move
+								has_character_flag = entice_merchant_blocker
+								has_character_flag = entice_merchant_invited
+								# Has refused all future invitations
+								has_character_flag = entice_merchant_permanent_refusal
+								# Has not been offered by same Patron recently
+								is_target_in_variable_list = {
+									name = entice_merchant_cooldown
+									target = scope:new_patron
+								}
+							}
+							# Does not have any Monopolies
+							character_has_trade_monopoly = no
+							# Does not have a usable charter
+							NOT = {
+								merchant_has_usable_charter_trigger = {
+									ONLY_EQUIPPED = no
+									INCLUDE_FORGERIES = no
+								}
+							}
+							# Patron is not cooler than you
+							suzerain.highest_held_title_tier <= root.highest_held_title_tier
+							# Not invested in Patron
+							NOT = { has_hook = suzerain }
+							# Prevent poaching player Patron's AI merchants
+							trigger_if = {
+								limit = { is_ai = yes }
+								suzerain = { is_ai = yes }
+							}
+							# Not allied/married to Patron
+							NOT = { is_allied_to = scope:new_patron }
+							# Does not love Patron
+							NOT = {
+								has_any_good_relationship_with_character_trigger = { CHARACTER = scope:new_patron }
+							}
+						}
+						if = {
+							limit = { suzerain.top_liege ?= scope:new_patron.top_liege }
+							add_to_temporary_list = same_realm_merchants
+						}
+						else_if = {
+							limit = {
+								in_diplomatic_range = scope:new_patron
+							}
+							add_to_temporary_list = nearby_merchants
+						}
+					}
+				}
+			}
+			# How many merchants this use may invite in total, moved and generated
+			save_scope_value_as = {
+				name = entice_merchant_budget
+				value = {
+					value = invite_merchants_max_capital_merchants_value
+					subtract = gdp_capital_province_merchant_count_value
+					max = invite_merchants_max_per_use_value
+					min = 0
+				}
+			}
+			# How many max merchants to move from nearby or same realm
+			save_scope_value_as = {
+				name = max_moving_merchants
+				value = {
+					value = highest_held_title_tier
+					subtract = 2
+					min = 1
+					multiply = 2
+					max = scope:entice_merchant_budget
+				}
+			}
+			# How many merchants to move from nearby or same realm
+			save_scope_value_as = {
+				name = moving_merchants
+				value = {
+					value = scope:max_moving_merchants
+					divide = 2
+					floor = yes
+					min = 1
+					max = scope:entice_merchant_budget
+				}
+			}
+			# Move Same-Realm Merchants
+			ordered_in_list = {
+				list = same_realm_merchants
+				order_by = entice_merchants_order_value
+				max = scope:moving_merchants
+				check_range_bounds = no
+				add_character_flag = {
+					flag = entice_merchant_blocker
+					months = 2
+				}
+				trigger_event = {
+					id = gdp_decision.3000
+					days = { 7 56 }
+				}
+				add_to_list = moving_merchants
+			}
+			# Move Nearby Merchants
+			save_scope_value_as = {
+				name = nearby_moving_merchants
+				value = {
+					value = scope:entice_merchant_budget
+					every_in_list = {
+						list = moving_merchants
+						subtract = 1
+					}
+					max = scope:moving_merchants
+					min = 0
+				}
+			}
+			ordered_in_list = {
+				list = nearby_merchants
+				order_by = entice_merchants_order_value
+				max = scope:nearby_moving_merchants
+				check_range_bounds = no
+				add_character_flag = {
+					flag = entice_merchant_blocker
+					months = 2
+				}
+				trigger_event = {
+					id = gdp_decision.3000
+					days = { 7 56 }
+				}
+				add_to_list = moving_merchants
+			}
+			# Generate merchants as a fallback
+			save_scope_value_as = {
+				name = unused_entice_merchant_budget
+				value = {
+					value = scope:entice_merchant_budget
+					every_in_list = {
+						list = moving_merchants
+						subtract = 1
+					}
+					min = 0
+				}
+			}
+			save_scope_value_as = {
+				name = remaining_moving_merchants # how many fallback merchants to generate
+				value = {
+					value = scope:max_moving_merchants
+					subtract = scope:moving_merchants
+					min = 0
+					max = 2
+					# With a budget of 1 the formula above is 0, so generate one if nobody could be moved
+					if = {
+						limit = { scope:unused_entice_merchant_budget = scope:entice_merchant_budget }
+						min = 1
+					}
+					max = scope:unused_entice_merchant_budget
+				}
+			}
+			while = {
+				count = scope:remaining_moving_merchants
+				trigger_event = {
+					id = gdp_decision.3001
+					days = { 7 56 }
+				}
+			}
+		}
+	}
+}
+
+### Sponsor Merchant Company ###
+gdp_sponsor_merchant_company_decision = {
+	picture = { reference = "gfx/interface/illustrations/event_story/gdp_decision_become_merchant.dds" }
+	sort_order = 99
+
+	desc = gdp_sponsor_merchant_company_decision_desc
+	selection_tooltip = gdp_sponsor_merchant_company_decision_tooltip
+
+	# The chosen sponsorship is paid in gdp_decision.3010
+	minimum_cost = {
+		gold = { value = gdp_sponsor_merchant_company_cost_small_value }
+	}
+
+	ai_check_interval_by_tier = {
+		barony = 0
+		county = 0
+		duchy = 0
+		kingdom = 60
+		empire = 40
+		hegemony = 40
+	}
+
+	is_shown = {
+		is_landed = yes
+	}
+
+	is_valid_showing_failures_only = {
+		is_available_quick = {
+			imprisoned = no
+			incapable = no
+		}
+		custom_tooltip = {
+			text = gdp_sponsor_merchant_company_decision_cooldown_tt
+			NOT = { has_character_flag = gdp_sponsored_merchant_company }
+		}
+	}
+
+	is_valid = {
+		OR = {
+			government_is_not_tribal_trigger = yes
+			culture = {
+				calc_true_if = {
+					amount >= 2
+					has_innovation = innovation_city_planning
+					has_innovation = innovation_currency_01
+					has_innovation = innovation_ledger
+				}
+			}
+		}
+		custom_tooltip = {
+			text = gdp_sponsor_merchant_company_decision_candidate_tt
+			any_courtier = {
+				gdp_sponsor_merchant_company_candidate_trigger = { SPONSOR = root }
+			}
+		}
+	}
+
+	effect = {
+		# The effect tooltip renders before a courtier is picked, so scope:selected_item can be unset
+		scope:selected_item ?= { save_scope_as = sponsored_courtier }
+		if = {
+			limit = { exists = scope:sponsored_courtier }
+			custom_tooltip = gdp_sponsor_merchant_company_decision_effect_tt
+		}
+		else = {
+			custom_tooltip = gdp_sponsor_merchant_company_decision_effect_generic_tt
+		}
+		custom_tooltip = gdp_sponsor_merchant_company_decision_costs_tt
+		trigger_event = gdp_decision.3010
+	}
+
+	widget = {
+		gui = "decision_view_widget_select_character"
+		controller = select_scope_object
+		show_from_start = yes
+		decision_to_second_step_button = "SELECT"
+
+		setup_items = {
+			scope:actor = {
+				every_courtier = {
+					limit = {
+						gdp_sponsor_merchant_company_candidate_trigger = { SPONSOR = scope:actor }
+					}
+					add_to_list = item_list
+				}
+			}
+		}
+
+		default_item = {
+			scope:actor = {
+				ordered_courtier = {
+					limit = {
+						gdp_sponsor_merchant_company_candidate_trigger = { SPONSOR = scope:actor }
+					}
+					order_by = highest_skill_value
+					save_scope_as = selected_item
+				}
+			}
+		}
+
+		is_item_valid = {}
+
+		ai_select_item = {
+			scope:actor = {
+				ordered_courtier = {
+					limit = {
+						gdp_sponsor_merchant_company_candidate_trigger = { SPONSOR = scope:actor }
+					}
+					order_by = {
+						value = highest_skill_value
+						if = {
+							limit = { is_councillor = yes }
+							subtract = 100
+						}
+					}
+					save_scope_as = selected_item
+				}
+			}
+		}
+	}
+
+	ai_potential = {
+		highest_held_title_tier >= tier_kingdom
+		capital_county = {
+			NOT = {
+				any_county_province = {
+					any_province_domicile = {
+						owner ?= { government_has_flag = government_is_merchant }
+					}
+				}
+			}
+		}
+	}
+
+	ai_will_do = {
+		base = 0
+		modifier = {
+			highest_held_title_tier >= tier_kingdom
+			any_tributary = {
+				count < 1
+				government_has_flag = government_is_merchant
+			}
+			add = 25
+		}
+		modifier = {
+			highest_held_title_tier >= tier_empire
+			any_tributary = {
+				count < 3
+				government_has_flag = government_is_merchant
+			}
+			add = 25
+		}
+		modifier = {
+			highest_held_title_tier >= tier_hegemony
+			any_tributary = {
+				count < 5
+				government_has_flag = government_is_merchant
+			}
+			add = 25
+		}
+		modifier = {
+			gold < gdp_sponsor_merchant_company_cost_small_value
+			add = -100
+		}
+	}
+}

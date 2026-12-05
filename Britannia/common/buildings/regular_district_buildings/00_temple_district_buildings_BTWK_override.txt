@@ -1,0 +1,330 @@
+﻿# Scriptorium
+# Gives: province: monthly_religious_tax, trade_good_books_paper_production_add; market: trade_good_dyes_sell_price_mult
+# Needs: trade_good_dyes -> character: monthly_piety
+scriptorium_1 = {
+	type_icon = "regular_buildings/writing_offices.dds"
+	next_building = scriptorium_2
+	cost_gold = regular_building_cost_tier_1
+	construction_time = construction_time_6_months
+	can_construct = {
+	}
+	can_construct_showing_failures_only = {
+		OR = {	# BTWK
+			custom_tooltip = {
+				text = province_follows_reformed_faith_tt
+				faith = { NOT = { has_doctrine_parameter = unreformed } }
+			}
+			culture = { has_innovation = innovation_codices }
+		}
+	}
+	character_modifier = {
+	}
+	county_modifier = {
+	}
+	province_modifier = {
+		monthly_religious_tax = normal_building_tax_tier_1
+		trade_good_books_paper_production_add = minor_paper_output_1
+	}
+	province_culture_modifier = {
+		parameter = block_printing_scriptorium_bonuses
+		monthly_control_change_when_below_baseline_add = innovation_block_printing_control_growth_value_1
+		prosperity_growth = innovation_block_printing_prosperity_growth_value_1
+	}
+	province_rite_modifier = {
+		parameter = tenet_religious_legal_pronouncements_paper_output
+		trade_good_books_paper_production_add = minor_paper_output_1
+	}
+	province_rite_modifier = {
+		parameter = tenet_scholasticism_scriptorium_bonus
+		trade_good_books_paper_production_add = minor_paper_output_1
+	}
+	character_rite_modifier = {
+		parameter = tenet_scholasticism_scriptorium_bonus
+		monthly_piety = 0.01
+	}
+	market_modifier = {
+		trade_good_dyes_sell_price_mult = price_basic_building_1
+	}
+	trade_good_need = {
+		trade_good = trade_good_dyes
+		amount = basic_resource_need
+		modifiers = {
+			character_modifier = {
+				monthly_piety = 0.01
+			}
+		}
+	}
+
+	ai_value = {
+		base = 10
+		ai_general_building_modifier = yes
+		ai_pious_building_preference_modifier = yes
+		ai_urban_input_modifier = { GOOD = trade_good_dyes INPUTS = 1 }
+		ai_capital_preference_modifier = yes
+		ai_regular_new_building_modifier = yes
+	}
+}
+
+# Scriptorium
+# Gives: province: monthly_religious_tax, trade_good_books_paper_production_add; market: trade_good_dyes_sell_price_mult
+# Needs: trade_good_dyes -> character: monthly_piety
+scriptorium_2 = {
+	next_building = scriptorium_3
+	cost_gold = regular_building_cost_tier_2
+	construction_time = construction_time_9_months
+	district_level_requirement = 2
+	can_construct = {
+	}
+	can_construct_showing_failures_only = {
+		OR = {	# BTWK
+			custom_tooltip = {
+				text = province_follows_reformed_faith_tt
+				faith = { NOT = { has_doctrine_parameter = unreformed } }
+			}
+			culture = { has_innovation = innovation_codices }
+		}
+	}
+	character_modifier = {
+	}
+	county_modifier = {
+	}
+	province_modifier = {
+		monthly_religious_tax = normal_building_tax_tier_2
+		trade_good_books_paper_production_add = minor_paper_output_2
+	}
+	province_culture_modifier = {
+		parameter = block_printing_scriptorium_bonuses
+		monthly_control_change_when_below_baseline_add = innovation_block_printing_control_growth_value_1
+		prosperity_growth = innovation_block_printing_prosperity_growth_value_1
+	}
+	province_rite_modifier = {
+		parameter = tenet_religious_legal_pronouncements_paper_output
+		trade_good_books_paper_production_add = minor_paper_output_1
+	}
+	province_rite_modifier = {
+		parameter = tenet_scholasticism_scriptorium_bonus
+		trade_good_books_paper_production_add = minor_paper_output_1
+	}
+	character_rite_modifier = {
+		parameter = tenet_scholasticism_scriptorium_bonus
+		monthly_piety = 0.02
+	}
+	market_modifier = {
+		trade_good_dyes_sell_price_mult = price_basic_building_1
+	}
+	trade_good_need = {
+		trade_good = trade_good_dyes
+		amount = basic_resource_need
+		modifiers = {
+			character_modifier = {
+				monthly_piety = 0.01
+			}
+		}
+	}
+
+	ai_value = {
+		base = 10
+		ai_general_building_modifier = yes
+		ai_pious_building_preference_modifier = yes
+		ai_urban_input_modifier = { GOOD = trade_good_dyes INPUTS = 1 }
+		ai_capital_preference_modifier = yes
+		ai_regular_building_upgrade_modifier = { LEVEL = 2 }
+	}
+}
+
+# Scriptorium
+# Gives: province: monthly_religious_tax, trade_good_books_paper_production_add; market: trade_good_dyes_sell_price_mult
+# Needs: trade_good_dyes x2 -> character: monthly_piety, monthly_legitimacy_add
+scriptorium_3 = {
+	next_building = scriptorium_4
+	cost_gold = regular_building_cost_tier_3
+	construction_time = construction_time_1_year
+	district_level_requirement = 3
+	can_construct = {
+	}
+	
+	can_construct_showing_failures_only = {
+		culture = { has_innovation = innovation_scriptoriae }	# BTWK
+	}
+	character_modifier = {
+	}
+	county_modifier = {
+	}
+	province_modifier = {
+		monthly_religious_tax = normal_building_tax_tier_3
+		trade_good_books_paper_production_add = minor_paper_output_3
+	}
+	province_culture_modifier = {
+		parameter = block_printing_scriptorium_bonuses
+		monthly_control_change_when_below_baseline_add = innovation_block_printing_control_growth_value_2
+		prosperity_growth = innovation_block_printing_prosperity_growth_value_2
+	}
+	province_rite_modifier = {
+		parameter = tenet_religious_legal_pronouncements_paper_output
+		trade_good_books_paper_production_add = minor_paper_output_1
+	}
+	province_rite_modifier = {
+		parameter = tenet_scholasticism_scriptorium_bonus
+		trade_good_books_paper_production_add = minor_paper_output_1
+	}
+	character_rite_modifier = {
+		parameter = tenet_scholasticism_scriptorium_bonus
+		monthly_piety = 0.03
+	}
+	market_modifier = {
+		trade_good_dyes_sell_price_mult = price_basic_building_1
+	}
+	trade_good_need = {
+		trade_good = trade_good_dyes
+		amount = basic_resource_need
+
+		can_be_filled_multiple_times = 2
+
+		modifiers = {
+			character_modifier = {
+				monthly_piety = 0.01
+				monthly_legitimacy_add = 0.1
+			}
+		}
+	}
+
+	ai_value = {
+		base = 10
+		ai_general_building_modifier = yes
+		ai_pious_building_preference_modifier = yes
+		ai_urban_input_modifier = { GOOD = trade_good_dyes INPUTS = 1 }
+		ai_capital_preference_modifier = yes
+		ai_regular_building_upgrade_modifier = { LEVEL = 3 }
+	}
+}
+
+# Scriptorium
+# Gives: province: monthly_religious_tax, trade_good_books_paper_production_add; market: trade_good_dyes_sell_price_mult
+# Needs: trade_good_dyes x2 -> character: monthly_piety, monthly_legitimacy_add
+scriptorium_4 = {
+	next_building = scriptorium_5
+	cost_gold = regular_building_cost_tier_4
+	construction_time = construction_time_3_years
+	district_level_requirement = 4
+	can_construct = {
+	}
+	
+	can_construct_showing_failures_only = {
+		culture = { has_innovation = innovation_scriptoriae }	# BTWK	
+	}
+	character_modifier = {
+	}
+	county_modifier = {
+	}
+	province_modifier = {
+		monthly_religious_tax = normal_building_tax_tier_4
+		trade_good_books_paper_production_add = minor_paper_output_4
+	}
+	province_culture_modifier = {
+		parameter = block_printing_scriptorium_bonuses
+		monthly_control_change_when_below_baseline_add = innovation_block_printing_control_growth_value_2
+		prosperity_growth = innovation_block_printing_prosperity_growth_value_2
+	}
+	province_rite_modifier = {
+		parameter = tenet_religious_legal_pronouncements_paper_output
+		trade_good_books_paper_production_add = minor_paper_output_1
+	}
+	province_rite_modifier = {
+		parameter = tenet_scholasticism_scriptorium_bonus
+		trade_good_books_paper_production_add = minor_paper_output_1
+	}
+	character_rite_modifier = {
+		parameter = tenet_scholasticism_scriptorium_bonus
+		monthly_piety = 0.04
+	}
+	market_modifier = {
+		trade_good_dyes_sell_price_mult = price_basic_building_1
+	}
+	trade_good_need = {
+		trade_good = trade_good_dyes
+		amount = basic_resource_need
+
+		can_be_filled_multiple_times = 2
+
+		modifiers = {
+			character_modifier = {
+				monthly_piety = 0.01
+				monthly_legitimacy_add = 0.1
+			}
+		}
+	}
+
+	ai_value = {
+		base = 10
+		ai_general_building_modifier = yes
+		ai_pious_building_preference_modifier = yes
+		ai_urban_input_modifier = { GOOD = trade_good_dyes INPUTS = 1 }
+		ai_capital_preference_modifier = yes
+		ai_regular_building_upgrade_modifier = { LEVEL = 4 }
+	}
+}
+
+# Scriptorium
+# Gives: province: monthly_religious_tax, trade_good_books_paper_production_add; market: trade_good_dyes_sell_price_mult
+# Needs: trade_good_dyes x2 -> character: monthly_piety, monthly_legitimacy_add
+scriptorium_5 = {
+	cost_gold = regular_building_cost_tier_5
+	construction_time = construction_time_5_years
+	district_level_requirement = 4
+	can_construct = {
+	}
+	
+	can_construct_showing_failures_only = {
+		culture = { has_innovation = innovation_scriptoriae }	# BTWK	
+	}
+	character_modifier = {
+	}
+	county_modifier = {
+	}
+	province_modifier = {
+		monthly_religious_tax = normal_building_tax_tier_5
+		trade_good_books_paper_production_add = minor_paper_output_5
+	}
+	province_culture_modifier = {
+		parameter = block_printing_scriptorium_bonuses
+		monthly_control_change_when_below_baseline_add = innovation_block_printing_control_growth_value_3
+		prosperity_growth = innovation_block_printing_prosperity_growth_value_3
+	}
+	province_rite_modifier = {
+		parameter = tenet_religious_legal_pronouncements_paper_output
+		trade_good_books_paper_production_add = minor_paper_output_1
+	}
+	province_rite_modifier = {
+		parameter = tenet_scholasticism_scriptorium_bonus
+		trade_good_books_paper_production_add = minor_paper_output_1
+	}
+	character_rite_modifier = {
+		parameter = tenet_scholasticism_scriptorium_bonus
+		monthly_piety = 0.05
+	}
+	market_modifier = {
+		trade_good_dyes_sell_price_mult = price_basic_building_1
+	}
+	trade_good_need = {
+		trade_good = trade_good_dyes
+		amount = basic_resource_need
+
+		can_be_filled_multiple_times = 2
+
+		modifiers = {
+			character_modifier = {
+				monthly_piety = 0.01
+				monthly_legitimacy_add = 0.1
+			}
+		}
+	}
+
+	ai_value = {
+		base = 10
+		ai_general_building_modifier = yes
+		ai_pious_building_preference_modifier = yes
+		ai_urban_input_modifier = { GOOD = trade_good_dyes INPUTS = 1 }
+		ai_capital_preference_modifier = yes
+		ai_regular_building_upgrade_modifier = { LEVEL = 5 }
+	}
+}

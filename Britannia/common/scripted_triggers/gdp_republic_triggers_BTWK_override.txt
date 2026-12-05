@@ -1,0 +1,20 @@
+﻿# Yes when a character can adopt the republic government
+# This shows the Adopt Republican Ideals decision and the Request City Charter interaction
+gdp_basic_can_adopt_republic_government_trigger = {
+	capital_county ?= { BTWK_county_can_create_republic_trigger = yes }
+	has_gdp_dlc_trigger = yes
+	# You are not one of the following governments
+	NOR = {
+		government_has_flag = government_is_republic
+		government_has_flag = government_is_tribal
+		government_has_flag = government_has_herd
+		government_has_flag = government_is_theocracy
+		government_is_japanese_trigger = yes
+	}
+	# Your realm isn't already too large, at which point we hide this altogether
+	sub_realm_size < 75
+	# You own land
+	is_landed = yes
+	# Is duchy tier or less
+	highest_held_title_tier <= tier_duchy
+}
