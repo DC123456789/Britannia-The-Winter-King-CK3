@@ -221,6 +221,7 @@ estate_governor_patrols_decision = {
 				modifier = ep3_estate_governor_patrols_modifier
 				years = 15
 			}
+			change_county_control = 5
 		}
 		increase_governance_effect = { VALUE = 6 }
 	}
@@ -370,7 +371,7 @@ estate_granary_decision = {
 			limit = {
 				domicile ?= {
 					domicile_location.county = {
-						county_control < 100
+						county_control < county_control_baseline
 					}
 				}
 			}
@@ -380,21 +381,21 @@ estate_granary_decision = {
 			limit = {
 				domicile ?= {
 					domicile_location.county = {
-						development_level >= estate_granary_development_bonus_2_value
+						prosperity_level >= estate_granary_prosperity_bonus_2_value
 					}
 				}
 			}
-			custom_tooltip = estate_unlock_granary_decision_development_2_tt
+			custom_tooltip = estate_unlock_granary_decision_prosperity_2_tt
 		}
 		else_if = {
 			limit = {
 				domicile ?= {
 					domicile_location.county = {
-						development_level >= estate_granary_development_bonus_1_value
+						prosperity_level >= estate_granary_prosperity_bonus_1_value
 					}
 				}
 			}
-			custom_tooltip = estate_unlock_granary_decision_development_1_tt
+			custom_tooltip = estate_unlock_granary_decision_prosperity_1_tt
 		}
 		if = {
 			limit = {
@@ -732,7 +733,8 @@ convert_to_administrative_decision = {
 		#reference = "gfx/interface/illustrations/decisions/ep3_cerimonial_decision.dds"
 		reference = "gfx/interface/illustrations/decisions/BTWK_ck2_roman_town_forum.dds" #Winter King
 	}
-	decision_group_type = major
+	decision_group_type = realm
+	sort_order = 40
 	title = {
 		first_valid = {
 			triggered_desc = {
@@ -777,7 +779,7 @@ convert_to_administrative_decision = {
 		duchy = 36
 		kingdom = 36
 		empire = 36
-		hegemony = 36
+		hegemony = 0
 	}
 
 	cooldown = { years = 20 }
@@ -787,6 +789,10 @@ convert_to_administrative_decision = {
 			government_has_flag = government_is_feudal
 			government_has_flag = government_is_clan
 			government_has_flag = government_is_japan_feudal
+			AND = { # Republic doges may become admin
+				government_has_flag = government_is_republic
+				highest_liege_matching_rule:uses_assembly = this
+			}
 		}
 		NOT = { government_has_flag = government_is_romanized_government }
 		trigger_if = {
@@ -842,12 +848,15 @@ convert_to_administrative_decision = {
 				faith = { NOT = { has_doctrine_parameter = unreformed } }
 			}
 			capital_province.county = {
-				development_level >= 10
+				prosperity_level >= 10
+			}
+			capital_province = {
+				province_size_level >= 4
 			}
 			custom_description = {
 				text = capital_has_building_requirements_for_feudal_through_liege
 				capital_province = {
-					combined_building_level >= 10
+					combined_building_level >= 15
 				}
 			}
 		}
@@ -871,7 +880,10 @@ convert_to_administrative_decision = {
 			}
 			realm_size >= 75
 			capital_province.county = {
-				development_level >= 15
+				prosperity_level >= 15
+			}
+			capital_province = {
+				province_size_level >= 6
 			}
 			trigger_if = {
 				limit = { is_ai = no }
@@ -879,7 +891,7 @@ convert_to_administrative_decision = {
 					text = capital_has_building_requirements_for_sub_roman
 					capital_province = {
 						has_building = castle_02
-						combined_building_level >= 18
+						combined_building_level >= 25
 					}
 				}
 			}
@@ -888,7 +900,7 @@ convert_to_administrative_decision = {
 					text = capital_has_building_requirements_for_sub_roman
 					capital_province = {
 						has_building = castle_02
-						combined_building_level >= 13
+						combined_building_level >= 16
 					}
 				}
 			}
@@ -949,7 +961,7 @@ convert_to_administrative_decision = {
 							has_innovation = innovation_land_grants
 							has_innovation = innovation_scutage
 							has_innovation = innovation_guilds
-							has_innovation = innovation_development_03
+							has_innovation = innovation_prosperity_03
 							has_innovation = innovation_currency_03
 						}
 					}
@@ -973,6 +985,7 @@ convert_to_administrative_decision = {
 			limit = {
 				top_liege = this
 				is_ai = no
+				NOT = { government_has_flag = government_is_republic }
 			}
 			custom_tooltip = {
 				text = all_powerful_vassals_required_tt
@@ -985,6 +998,12 @@ convert_to_administrative_decision = {
 				}
 			}
 		}
+		trigger_if = { # Republics have to be despots
+			limit = {
+				government_has_flag = government_is_republic
+			}
+			has_realm_law = republican_despot_succession_law
+		}
 		trigger_if = {
 			limit = { is_ai = yes }
 			OR = {			
@@ -996,7 +1015,7 @@ convert_to_administrative_decision = {
 					culture = { has_cultural_pillar = ethos_egalitarian }
 					culture = { has_cultural_tradition = tradition_legalistic }
 					has_realm_law = crown_authority_3
-					capital_county = { development_level > medium_development_level }
+					capital_county = { prosperity_level > medium_prosperity_level }
 					rite = { rite_has_tenet = tenet_legalism }
 					dynasty = { has_dynasty_perk = erudition_legacy_5 }
 					dynasty = { has_dynasty_perk = law_legacy_5 }
@@ -1196,7 +1215,7 @@ convert_to_administrative_decision = {
 		gui = "decision_view_widget_generic_multichoice_with_effects"
 		controller = decision_option_list_controller
 		decision_to_second_step_button = "SELECT_ACTION"
-		show_from_start = no
+		show_from_start = yes
 
 		# BTWK
 		# Has to be here as having the first item be not shown apparently causes a crash?
@@ -1515,7 +1534,8 @@ convert_to_feudalism_from_administrative_decision = {
 	picture = {
 		reference = "gfx/interface/illustrations/decisions/decision_realm.dds"
 	}
-	decision_group_type = major
+	decision_group_type = realm
+	sort_order = 40
 	desc = convert_to_feudalism_from_administrative_decision_desc
 
 	is_shown = {
@@ -1527,19 +1547,18 @@ convert_to_feudalism_from_administrative_decision = {
 			# limit = { has_title = title:h_china }
 			# NOT = { government_has_flag = government_is_celestial }
 		# }
-		tgp_is_ceremonial_liege_trigger = no
 		tgp_is_ceremonial_regent_trigger = no
+		tgp_is_ceremonial_liege_trigger = no
 	}
 
 	is_valid = {
 		is_landed = yes
 		trigger_if = {
-			limit = {
-				is_independent_ruler = no
-			}
-			top_liege ?= {
-				realm_law_authority_level_0 = yes
-			}
+			limit = { is_independent_ruler = no }
+			custom_tooltip = {
+				text = liege_has_realm_law_authority_0_tt
+				top_liege ?= { realm_law_authority_level_0 = yes }
+			}	
 			custom_tooltip = {
 				text = governorship_is_on_the_border_tt
 				any_sub_realm_county = {
@@ -2019,10 +2038,8 @@ change_imperial_aspirations_decision = {
 
 	is_valid = {
 		government_has_flag = government_is_administrative
-		trigger_if = { # Unavailable if you are the top liege - Unless you have either modifier, so you may remove it.
-			limit = {
-				top_liege = this
-			}
+		trigger_if = { # Unavailable if you are the top liege - Unless if you have either modifier, so you may remove it.
+			limit = { top_liege = this }
 			OR = {
 				has_character_modifier = ep3_admin_renounce_throne_personal
 				house ?= { has_house_modifier = ep3_admin_renounce_throne_house }
@@ -2051,7 +2068,7 @@ change_imperial_aspirations_decision = {
 		gui = "decision_view_widget_generic_multichoice_with_effects"
 		controller = decision_option_list_controller
 		decision_to_second_step_button = "SELECT_ACTION"
-		#show_from_start = yes
+		show_from_start = yes
 
 		### Remove yourself from competing for the throne
 		item = {

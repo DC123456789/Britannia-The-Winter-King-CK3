@@ -8,6 +8,7 @@ convert_to_local_culture_decision = {
 
 	is_shown = {
 		is_playable_character = yes
+		exists = capital_province
 		culture != capital_province.culture
 		NAND = {
 			is_ai = yes
@@ -16,6 +17,7 @@ convert_to_local_culture_decision = {
 				name = converted_culture_this_lifetime_ai
 			}
 		}
+		NOT = { has_trait = offmap_ruler }
 		OR = {
 			# Must be same heritage group
 			culture = { has_same_heritage_group_as = { TARGET = root.capital_province.culture } }
@@ -209,6 +211,7 @@ convert_to_local_culture_decision = {
 
 	ai_potential = {
 		is_playable_character = yes
+		exists = capital_province
 		culture != capital_province.culture
 		is_landless_adventurer = no
 		is_governor = no
@@ -291,28 +294,28 @@ convert_to_local_culture_decision = {
 			}
 		}
 		
-		modifier = { # Farewell, norse culture (unless the player is running a norse empire)
-			add = 200
-			OR = {
-				top_liege = this
-				AND = {
-					top_liege != this
-					NOT = {
-						any_liege_or_above = {
-							culture = culture:norse
-						}
-					}
-				}
-			}
-			culture = culture:norse
-			capital_province.culture = {
-				OR = {
-					this = culture:swedish
-					this = culture:norwegian
-					this = culture:danish
-				}
-			}
-		}
+		#modifier = { # Farewell, norse culture (unless the player is running a norse empire)
+		#	add = 200
+		#	OR = {
+		#		top_liege = this
+		#		AND = {
+		#			top_liege != this
+		#			NOT = {
+		#				any_liege_or_above = {
+		#					culture = culture:norse
+		#				}
+		#			}
+		#		}
+		#	}
+		#	culture = culture:norse
+		#	capital_province.culture = {
+		#		OR = {
+		#			this = culture:swedish
+		#			this = culture:norwegian
+		#			this = culture:danish
+		#		}
+		#	}
+		#} #Farewell indeed
 
 		modifier = { # Iberian Struggle modifiers
 			any_character_struggle = {
@@ -527,7 +530,7 @@ assimilate_local_traditions_decision = {
 
 	is_shown = {
 		is_landed = yes
-		culture ?= culture:norse
+		culture ?= { has_cultural_pillar = heritage_north_germanic }
 		culture != capital_province.culture
 		NAND = {
 			is_ai = yes
@@ -597,7 +600,7 @@ assimilate_local_traditions_decision = {
 	}
 
 	ai_potential = {
-		culture = culture:norse
+		culture = { has_cultural_pillar = heritage_north_germanic }
 		is_playable_character = yes
 		culture != capital_province.culture
 	}

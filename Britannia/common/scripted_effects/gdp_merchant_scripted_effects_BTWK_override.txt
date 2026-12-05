@@ -1,0 +1,176 @@
+﻿##################################################
+# Merchants
+##################################################
+
+gdp_merchant_seize_realm_on_victory_effect = {
+	on_victory_aggressive_war_effect = yes
+	scope:attacker = {
+		add_character_flag = {
+			flag = domicile_culture_and_faith_check
+			days = 1
+		}
+		# scope:defender = {
+			# if = {
+				# limit = { government_has_flag = government_is_tribal }
+				# save_scope_as = tribal
+			# }
+		# }
+		BTWK_flag_new_government_type_for_unlanded = {
+			INHERIT_SCOPE = scope:defender
+		}
+		ordered_in_list = {
+			list = target_titles
+			order_by = tier
+			save_scope_as = target
+		}
+		scope:target = {
+			every_in_de_jure_hierarchy = {
+				continue = { tier > tier_county }
+				limit = {
+					tier = tier_county
+					NOT = { is_in_list = target_titles }
+					holder ?= {
+						OR = {
+							this = scope:defender
+							target_is_liege_or_above = scope:defender
+						}
+					}
+				}
+				add_to_list = target_titles
+			}
+		}
+		# Find capital
+		random_in_list = {
+			list = target_titles
+			limit = {
+				tier = tier_county
+				scope:defender.capital_county ?= this
+				any_county_province = {
+					OR = {
+						has_holding_type = city_holding
+						has_holding_type = castle_holding
+						has_holding_type = tribal_holding
+					}
+				}
+			}
+			alternative_limit = {
+				tier = tier_county
+				any_county_province = {
+					OR = {
+						has_holding_type = city_holding
+						has_holding_type = castle_holding
+						has_holding_type = tribal_holding
+					}
+				}
+			}
+			weight = {
+				base = 0
+				modifier = { add = prosperity_level }
+			}
+			save_scope_as = capital_county
+			if = {
+				limit = {
+					title_province = {
+						NOR = {
+							has_holding_type = city_holding
+							has_holding_type = castle_holding
+							has_holding_type = tribal_holding
+						}
+					}
+				}
+				random_county_province = {
+					limit = {
+						OR = {
+							has_holding_type = city_holding
+							has_holding_type = castle_holding
+						}
+					}
+					alternative_limit = { has_holding_type = tribal_holding }
+					weight = {
+						base = 0
+						modifier = { add = province_size_level }
+					}
+					barony = { save_scope_as = new_capital }
+				}
+			}
+		}
+		# Transfer barony if necessary
+		hidden_effect = {
+			if = {
+				limit = {
+					exists = scope:new_capital
+					scope:new_capital.holder != scope:capital_county.holder
+				}
+				create_title_and_vassal_change = {
+					type = revoked
+					save_scope_as = barony_change
+					add_claim_on_loss = yes
+				}
+				scope:new_capital = {
+					change_title_holder = {
+						holder = scope:capital_county.holder
+						change = scope:barony_change
+					}
+				}
+				resolve_title_and_vassal_change = scope:barony_change
+			}
+			if = {
+				limit = { exists = scope:new_capital }
+				scope:new_capital = { set_capital_barony = yes }
+			}
+		}
+		create_title_and_vassal_change = {
+			type = conquest
+			save_scope_as = change
+			add_claim_on_loss = yes
+		}
+		every_in_list = {
+			list = target_titles
+			change_title_holder = {
+				holder = scope:attacker
+				change = scope:change
+			}
+		}
+		resolve_title_and_vassal_change = scope:change
+		hidden_effect = {
+			# Change capital
+			scope:attacker = {
+				if = {
+					limit = {
+						exists = scope:capital_county
+						capital_county != scope:capital_county
+					}
+					set_realm_capital = scope:capital_county
+				}
+				domicile ?= { move_domicile = scope:attacker.capital_province }
+			}
+		}
+		# Change Government
+		if = {
+			limit = { exists = scope:tribal }
+			change_government = tribal_government
+		}
+		else_if = {
+			limit = { capital_county ?= { BTWK_county_can_create_republic_trigger = yes } }		# Only become republic if relevant
+			gdp_found_a_republic_effect = yes
+		}
+		else = { BTWK_apply_new_government_type_for_unlanded = yes }
+		ep3_become_landed_cleanup_effect = yes
+		add_prestige_experience = $VICTOR_PRESTIGE_XP$
+	}
+	modify_allies_of_participants_fame_values = {
+		WINNER = scope:attacker
+		FAME_BASE = $ALLY_FAME_BASE$
+		IS_RELIGIOUS_WAR = no
+		WINNER_ALLY_FAME_SCALE = 1
+		LOSER_ALLY_FAME_SCALE = 1
+	}
+	scope:attacker = {
+		every_ally = {
+			limit = {
+				NOT = { in_diplomatic_range = scope:attacker }
+			}
+			break_alliance = scope:attacker
+		}
+	}
+}

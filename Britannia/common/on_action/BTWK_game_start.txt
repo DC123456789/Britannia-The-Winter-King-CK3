@@ -105,6 +105,7 @@ BTWK_culture_setup_set_blocks = {
 					}
 					has_cultural_pillar = heritage_gaulish
 					this = culture:norse_gael
+					this = culture:norwegian
 					this = culture:bavarian
 				}
 			}
@@ -415,6 +416,13 @@ BTWK_religion_setup = {
 				}
 			}
 		}
+		
+		# Flag starting Germanic faiths (used for the Patron Deity decision)
+		faith:norse_pagan = { set_variable = is_norse_pagan_faith }
+		faith:anglo_saxon_pagan = { set_variable = is_anglo_saxon_pagan_faith }
+		faith:frankish_pagan = { set_variable = is_frankish_pagan_faith }
+		faith:suebic_pagan = { set_variable = is_suebic_pagan_faith }
+		faith:gothic_pagan = { set_variable = is_gothic_pagan_faith }
 	}
 }
 
@@ -530,6 +538,14 @@ BTWK_county_setup = {
 		every_county = {
 			BTWK_update_wrong_heritage_group_tribal_county_modifier_effect = yes
 		}
+		
+		# Add BTWK trade good modifiers
+		title:c_isca_dumnonia = { add_county_modifier = BTWK_cornish_tin_mines_modifier }
+		title:c_lands_end = { add_county_modifier = BTWK_cornish_tin_mines_modifier }
+		title:c_tamaris = { add_county_modifier = BTWK_cornish_tin_mines_modifier }
+		title:c_voliba = { add_county_modifier = BTWK_cornish_tin_mines_modifier }
+		title:c_liskeard = { add_county_modifier = BTWK_cornish_tin_mines_modifier }
+		title:c_din_tagell = { add_county_modifier = BTWK_cornish_tin_mines_modifier }
 	}
 }
 
@@ -552,6 +568,11 @@ BTWK_character_setup = {
 			}
 			add_trait = offmap_ruler
 		}
+		# Remove Roman Military Training from anyone who shouldn't have it
+		every_living_character = {
+			BTWK_remove_ineligible_traits_effect = yes
+		}
+		
 		if = {
 			limit = { game_start_date = 479.12.3 }
 			# Start Anglian Invasions a few months after start
@@ -2576,6 +2597,388 @@ BTWK_de_jure_setup = {
 		# - Francia assimilating the Germanic kingdoms
 		# - Germania assimilating the Rhenish Franks and Scandinavia
 		
+		### FORMABLE CLERICAL TITLE DEFINITIONS ###
+		### Roman Britain
+		# Londinium
+		BTWK_create_creatable_clerical_title_story = {
+			TITLE = title:d_et_london
+			SEAT = title:d_et_london.title_capital_county
+			REGION = geographical_region:btwk_custom_maxima_caesariensis
+			VISIBILITY_REGION = geographical_region:btwk_world_britannia
+		}
+		scope:new_creatable_clerical_title_story = { 
+			set_variable = briton_roman_clerical_title 
+			set_variable = pre_ruin_of_britannia_clerical_title
+		}
+		# Lindum
+		BTWK_create_creatable_clerical_title_story = {
+			TITLE = title:d_et_lincoln
+			SEAT = title:d_et_lincoln.title_capital_county
+			REGION = geographical_region:btwk_custom_flavia_caesariensis
+			VISIBILITY_REGION = geographical_region:btwk_world_britannia
+		}
+		scope:new_creatable_clerical_title_story = { 
+			set_variable = briton_roman_clerical_title 
+			set_variable = pre_ruin_of_britannia_clerical_title
+		}
+		# Corinium
+		BTWK_create_creatable_clerical_title_story = {
+			TITLE = title:d_et_cirencester
+			SEAT = title:d_et_cirencester.title_capital_county
+			REGION = geographical_region:btwk_custom_britannia_prima
+			VISIBILITY_REGION = geographical_region:btwk_world_britannia
+		}
+		scope:new_creatable_clerical_title_story = { 
+			set_variable = briton_roman_clerical_title 
+			set_variable = pre_ruin_of_britannia_clerical_title
+			save_scope_as = d_et_corinium_creation_story
+		}
+		# Alternates for Corinium
+		BTWK_create_creatable_clerical_title_story = {
+			TITLE = title:d_et_cirencester
+			SEAT = title:d_et_st_davids.title_capital_county
+			REGION = geographical_region:btwk_custom_britannia_prima
+			VISIBILITY_REGION = geographical_region:btwk_world_britannia
+		}
+		scope:new_creatable_clerical_title_story = { 
+			set_variable = { name = coa_title value = title:d_et_st_davids }
+			set_variable = { name = name value = flag:d_et_st_davids }
+			set_variable = briton_roman_clerical_title 
+			set_variable = pre_ruin_of_britannia_clerical_title
+			save_scope_as = d_et_st_davids_roman_creation_story
+		}
+		BTWK_create_creatable_clerical_title_story = {
+			TITLE = title:d_et_cirencester
+			SEAT = title:d_et_caerleon.title_capital_county
+			REGION = geographical_region:btwk_custom_britannia_prima
+			VISIBILITY_REGION = geographical_region:btwk_world_britannia
+		}
+		scope:new_creatable_clerical_title_story = { 
+			set_variable = { name = coa_title value = title:d_et_caerleon }
+			set_variable = { name = name value = flag:d_et_caerleon }
+			set_variable = briton_roman_clerical_title 
+			set_variable = pre_ruin_of_britannia_clerical_title
+			save_scope_as = d_et_caerleon_creation_story
+		}
+		scope:d_et_corinium_creation_story = {
+			set_variable = { name = mutually_exclusive_clerical_title_0 value = scope:d_et_st_davids_roman_creation_story }
+			set_variable = { name = mutually_exclusive_clerical_title_1 value = scope:d_et_caerleon_creation_story }
+		}
+		scope:d_et_st_davids_roman_creation_story = {
+			set_variable = { name = mutually_exclusive_clerical_title_0 value = scope:d_et_corinium_creation_story }
+			set_variable = { name = mutually_exclusive_clerical_title_1 value = scope:d_et_caerleon_creation_story }
+		}
+		scope:d_et_caerleon_creation_story = {
+			set_variable = { name = mutually_exclusive_clerical_title_0 value = scope:d_et_corinium_creation_story }
+			set_variable = { name = mutually_exclusive_clerical_title_1 value = scope:d_et_st_davids_roman_creation_story }
+		}
+		# Eburacum
+		BTWK_create_creatable_clerical_title_story = {
+			TITLE = title:d_et_york
+			SEAT = title:d_et_york.title_capital_county
+			REGION = geographical_region:btwk_world_britannia_hen_ogledd
+			VISIBILITY_REGION = geographical_region:btwk_world_britannia
+		}
+		scope:new_creatable_clerical_title_story = { set_variable = briton_roman_clerical_title }
+		
+		### Anglo-Saxon
+		# Canterbury (fallback)
+		BTWK_create_creatable_clerical_title_story = {
+			TITLE = title:d_et_canterbury
+			SEAT = title:d_et_canterbury.title_capital_county
+			REGION = geographical_region:btwk_custom_et_canterbury_core
+			VISIBILITY_REGION = geographical_region:btwk_world_britannia
+		}
+		scope:new_creatable_clerical_title_story = { 
+			set_variable = anglo_saxon_clerical_title
+			set_variable = no_southern_anglo_saxon_kingdom_clerical_title
+		}
+		# Canterbury alts - one for each Southern Anglo-Saxon Kingdom
+		BTWK_create_creatable_clerical_title_story = {		# Canterbury (Kent)
+			TITLE = title:d_et_canterbury
+			SEAT = title:d_et_canterbury.title_capital_county
+			REGION = geographical_region:btwk_custom_et_canterbury_core
+			VISIBILITY_REGION = geographical_region:btwk_world_britannia
+		}
+		scope:new_creatable_clerical_title_story = { 
+			set_variable = anglo_saxon_clerical_title
+			set_variable = { name = anglo_saxon_kingdom_clerical_title value = title:k_cantia }
+		}
+		BTWK_create_creatable_clerical_title_story = {		# Selsey (Sussex)
+			TITLE = title:d_et_canterbury
+			SEAT = title:c_regentium
+			REGION = geographical_region:btwk_custom_et_canterbury_core
+			VISIBILITY_REGION = geographical_region:btwk_world_britannia
+		}
+		scope:new_creatable_clerical_title_story = { 
+			set_variable = anglo_saxon_clerical_title
+			set_variable = { name = name value = flag:d_et_canterbury_SELSEY }
+			set_variable = { name = anglo_saxon_kingdom_clerical_title value = title:k_sussex }
+		}
+		BTWK_create_creatable_clerical_title_story = {		# London (Essex)
+			TITLE = title:d_et_canterbury
+			SEAT = title:c_londinium
+			REGION = geographical_region:btwk_custom_et_canterbury_core
+			VISIBILITY_REGION = geographical_region:btwk_world_britannia
+		}
+		scope:new_creatable_clerical_title_story = { 
+			set_variable = anglo_saxon_clerical_title
+			set_variable = { name = name value = flag:d_et_canterbury_LONDON }
+			set_variable = { name = anglo_saxon_kingdom_clerical_title value = title:k_eastseaxe }
+		}
+		BTWK_create_creatable_clerical_title_story = {		# Dommoc (East Anglia)
+			TITLE = title:d_et_canterbury
+			SEAT = title:c_rendlesham
+			REGION = geographical_region:btwk_custom_et_canterbury_core
+			VISIBILITY_REGION = geographical_region:btwk_world_britannia
+		}
+		scope:new_creatable_clerical_title_story = { 
+			set_variable = anglo_saxon_clerical_title
+			set_variable = { name = name value = flag:d_et_canterbury_DOMMOC }
+			set_variable = { name = anglo_saxon_kingdom_clerical_title value = title:k_east_anglia }
+		}
+		BTWK_create_creatable_clerical_title_story = {		# Lichfield (Mercia)
+			TITLE = title:d_et_canterbury
+			SEAT = title:c_letocetum
+			REGION = geographical_region:btwk_custom_et_canterbury_core
+			VISIBILITY_REGION = geographical_region:btwk_world_britannia
+		}
+		scope:new_creatable_clerical_title_story = { 
+			set_variable = anglo_saxon_clerical_title
+			set_variable = { name = name value = flag:d_et_canterbury_LICHFIELD }
+			set_variable = { name = anglo_saxon_kingdom_clerical_title value = title:k_mercia }
+		}
+		BTWK_create_creatable_clerical_title_story = {		# Lichfield (Wales - an extension of Mercia)
+			TITLE = title:d_et_canterbury
+			SEAT = title:c_letocetum
+			REGION = geographical_region:btwk_custom_et_canterbury_core
+			VISIBILITY_REGION = geographical_region:btwk_world_britannia
+		}
+		scope:new_creatable_clerical_title_story = { 
+			set_variable = anglo_saxon_clerical_title
+			set_variable = { name = name value = flag:d_et_canterbury_LICHFIELD }
+			set_variable = { name = anglo_saxon_kingdom_clerical_title value = title:k_wales }
+		}
+		BTWK_create_creatable_clerical_title_story = {		# Dorchester-on-Thames (Wessex)
+			TITLE = title:d_et_canterbury
+			SEAT = title:c_dorchester
+			REGION = geographical_region:btwk_custom_et_canterbury_core
+			VISIBILITY_REGION = geographical_region:btwk_world_britannia
+		}
+		scope:new_creatable_clerical_title_story = { 
+			set_variable = anglo_saxon_clerical_title
+			set_variable = { name = name value = flag:d_et_canterbury_DORCHESTER }
+			set_variable = { name = anglo_saxon_kingdom_clerical_title value = title:k_wessex }
+			set_variable = { 
+				name = anglo_saxon_kingdom_specific_capital_clerical_title 
+				value = title:c_dorchester 
+			}
+		}
+		BTWK_create_creatable_clerical_title_story = {		# Winchester (Wessex)
+			TITLE = title:d_et_canterbury
+			SEAT = title:c_venta
+			REGION = geographical_region:btwk_custom_et_canterbury_core
+			VISIBILITY_REGION = geographical_region:btwk_world_britannia
+		}
+		scope:new_creatable_clerical_title_story = { 
+			set_variable = anglo_saxon_clerical_title
+			set_variable = { name = name value = flag:d_et_canterbury_WINCHESTER }
+			set_variable = { name = anglo_saxon_kingdom_clerical_title value = title:k_wessex }
+			set_variable = { 
+				name = anglo_saxon_kingdom_not_specific_capital_clerical_title 
+				value = title:c_dorchester 
+			}
+		}
+		BTWK_create_creatable_clerical_title_story = {		# Lincoln (Lindsey)
+			TITLE = title:d_et_canterbury
+			SEAT = title:c_lindum
+			REGION = geographical_region:btwk_custom_et_canterbury_core
+			VISIBILITY_REGION = geographical_region:btwk_world_britannia
+		}
+		scope:new_creatable_clerical_title_story = { 
+			set_variable = anglo_saxon_clerical_title
+			set_variable = { name = name value = flag:d_et_canterbury_LINCOLN }
+			set_variable = { name = anglo_saxon_kingdom_clerical_title value = title:k_lindsey }
+		}
+		# Canterbury expansions
+		BTWK_create_clerical_title_expansion_story = {
+			TITLE = title:d_et_canterbury
+			SEAT = title:c_magnis
+			REGION = geographical_region:btwk_custom_et_canterbury_extension_western_mercia
+			VISIBILITY_REGION = geographical_region:btwk_world_britannia_south
+		}
+		scope:new_clerical_title_expansion_story = { set_variable = anglo_saxon_clerical_title }
+		BTWK_create_clerical_title_expansion_story = {
+			TITLE = title:d_et_canterbury
+			SEAT = title:c_isca_dumnonia
+			REGION = geographical_region:btwk_custom_et_canterbury_extension_devon_and_cornwall
+			VISIBILITY_REGION = geographical_region:btwk_world_britannia_south
+		}
+		scope:new_clerical_title_expansion_story = { 
+			set_variable = anglo_saxon_clerical_title
+			set_variable = expansion_requires_direct_control
+		}
+		BTWK_create_clerical_title_expansion_story = {
+			TITLE = title:d_et_canterbury
+			SEAT = title:c_menevia
+			REGION = geographical_region:btwk_custom_et_st_davids_core
+			VISIBILITY_REGION = geographical_region:btwk_world_britannia_south
+		}
+		scope:new_clerical_title_expansion_story = {
+			set_variable = anglo_saxon_clerical_title
+			set_variable = expansion_requires_direct_control
+		}
+		# York
+		BTWK_create_creatable_clerical_title_story = {
+			TITLE = title:d_et_york
+			SEAT = title:d_et_york.title_capital_county
+			REGION = geographical_region:btwk_custom_et_york_anglosaxon
+			VISIBILITY_REGION = geographical_region:btwk_world_britannia
+		}
+		scope:new_creatable_clerical_title_story = { 
+			set_variable = anglo_saxon_clerical_title
+			set_variable = { name = name value = flag:d_et_york_ANGLO_SAXON }
+			set_variable = { name = colour_title value = title:d_et_lindisfarne }
+			save_scope_as = d_et_york_anglo_saxon_creation_story
+		}
+		# Lindisfarne (York alternate)
+		BTWK_create_creatable_clerical_title_story = {
+			TITLE = title:d_et_york
+			SEAT = title:d_et_lindisfarne.title_capital_county
+			REGION = geographical_region:btwk_custom_et_york_anglosaxon
+			VISIBILITY_REGION = geographical_region:btwk_world_britannia
+		}
+		scope:new_creatable_clerical_title_story = { 
+			set_variable = anglo_saxon_clerical_title
+			set_variable = { name = coa_title value = title:d_et_lindisfarne }
+			set_variable = { name = name value = flag:d_et_lindisfarne }
+			set_variable = { name = colour_title value = title:d_et_lindisfarne }
+			save_scope_as = d_et_lindisfarne_creation_story
+		}
+		scope:d_et_york_anglo_saxon_creation_story = {
+			set_variable = { name = mutually_exclusive_clerical_title_0 value = scope:d_et_lindisfarne_creation_story }
+		}
+		scope:d_et_lindisfarne_creation_story = {
+			set_variable = { name = mutually_exclusive_clerical_title_0 value = scope:d_et_york_anglo_saxon_creation_story }
+		}
+		
+		### Post-Roman Briton
+		# Tyddewi (St David's)
+		BTWK_create_creatable_clerical_title_story = {
+			TITLE = title:d_et_st_davids
+			SEAT = title:d_et_st_davids.title_capital_county
+			REGION = geographical_region:btwk_custom_et_st_davids_core
+			VISIBILITY_REGION = geographical_region:btwk_world_britannia
+		}
+		scope:new_creatable_clerical_title_story = { 
+			set_variable = briton_roman_clerical_title
+			set_variable = post_ruin_of_britannia_clerical_title
+		}
+		BTWK_create_clerical_title_expansion_story = {
+			TITLE = title:d_et_st_davids
+			SEAT = title:c_magnis
+			REGION = geographical_region:btwk_custom_et_canterbury_extension_western_mercia
+			VISIBILITY_REGION = geographical_region:btwk_world_britannia_south
+		}
+		scope:new_clerical_title_expansion_story = {
+			set_variable = briton_roman_clerical_title
+			set_variable = expansion_requires_direct_control
+		}
+		# Literally impossible to do right now unfortunately
+		# BTWK_create_clerical_title_expansion_story = {
+			# TITLE = title:d_et_st_davids
+			# SEAT = title:c_isca_dumnonia
+			# REGION = geographical_region:btwk_custom_et_canterbury_extension_devon_and_cornwall
+			# VISIBILITY_REGION = geographical_region:btwk_world_britannia_south
+		# }
+		# scope:new_clerical_title_expansion_story = {
+			# set_variable = briton_roman_clerical_title
+			# set_variable = expansion_requires_direct_control
+		# }
+		# So we allow Britons to just annex Devon and Cornwall to Canterbury if they have taken control of it
+		BTWK_create_clerical_title_expansion_story = {
+			TITLE = title:d_et_canterbury
+			SEAT = title:c_isca_dumnonia
+			REGION = geographical_region:btwk_custom_et_canterbury_extension_devon_and_cornwall
+			VISIBILITY_REGION = geographical_region:btwk_world_britannia_south
+		}
+		scope:new_clerical_title_expansion_story = {
+			set_variable = briton_roman_clerical_title
+			set_variable = expansion_requires_direct_control
+			set_variable = expansion_requires_same_heritage_control_of_clerical_title
+			save_scope_as = briton_devon_and_cornwall_extension
+		}
+		BTWK_create_clerical_title_expansion_story = {
+			TITLE = title:d_et_st_davids
+			SEAT = title:c_glevum
+			REGION = geographical_region:btwk_custom_et_st_davids_extended
+			VISIBILITY_REGION = geographical_region:btwk_world_britannia_south
+		}
+		# Automatically triggered by creating Briton variant of London, can also be done 
+		# by decision if the Province of London was created before the Ruin of Britannia happened
+		scope:new_clerical_title_expansion_story = {
+			set_variable = briton_roman_clerical_title
+			set_variable = {
+				name = potential_required_created_clerical_title
+				value = title:d_et_london
+			}
+			save_scope_as = d_et_st_davids_extended_expansion_story
+		}
+		# Lundein
+		BTWK_create_creatable_clerical_title_story = {
+			TITLE = title:d_et_london
+			SEAT = title:d_et_london.title_capital_county
+			REGION = geographical_region:btwk_custom_et_london_briton
+			VISIBILITY_REGION = geographical_region:btwk_world_britannia
+		}
+		scope:new_creatable_clerical_title_story = {
+			set_variable = briton_roman_clerical_title
+			set_variable = post_ruin_of_britannia_clerical_title
+			add_to_variable_list = {
+				name = clerical_title_dependent_expansions
+				target = scope:d_et_st_davids_extended_expansion_story
+			}
+		}
+		# In case the Province of London was created before the Ruin of Britannia happene
+		BTWK_create_clerical_title_expansion_story = {
+			TITLE = title:d_et_london
+			SEAT = title:c_lindum
+			REGION = geographical_region:btwk_custom_et_london_briton
+			VISIBILITY_REGION = geographical_region:btwk_world_britannia_south
+		}
+		scope:new_clerical_title_expansion_story = {
+			set_variable = briton_roman_clerical_title
+			set_variable = post_ruin_of_britannia_clerical_title
+			set_variable = potential_requires_clerical_title_created
+			set_variable = expansion_requires_direct_control
+		}
+		# Collect all Briton expansions into a single list for the decision
+		title:d_et_st_davids = {
+			every_in_list = {
+				variable = clerical_title_expansions
+				add_to_global_variable_list = {
+					name = briton_clerical_title_expansion_stories
+					target = THIS
+				}
+			}
+		}
+		scope:briton_devon_and_cornwall_extension = {
+			add_to_global_variable_list = {
+				name = briton_clerical_title_expansion_stories
+				target = THIS
+			}
+		}
+		title:d_et_london = {
+			every_in_list = {
+				variable = clerical_title_expansions
+				limit = { has_variable = post_ruin_of_britannia_clerical_title }
+				add_to_global_variable_list = {
+					name = briton_clerical_title_expansion_stories
+					target = THIS
+				}
+			}
+		}
+		
 		# MISC TIDYUP
 		
 		# Collect all formable/expandable kingdoms for each duchy - in case of conflicts, the kingdom that was formed/expanded most recently gets priority
@@ -3180,6 +3583,7 @@ BTWK_de_jure_setup = {
 		# Flag all offmap titles
 		title:h_western_roman_empire = { set_variable = is_offmap_title }
 		title:h_eastern_roman_empire = { set_variable = is_offmap_title }
+		title:k_papal_state = { set_variable = is_offmap_title }
 		title:k_connacht = { set_variable = is_offmap_title }
 		title:k_leinster = { set_variable = is_offmap_title }
 		title:k_dalriada = { set_variable = is_offmap_title }
@@ -3208,6 +3612,7 @@ BTWK_de_jure_setup = {
 BTWK_building_setup = {
 	effect = {
 		every_province = {
+			save_scope_as = current_province
 			if = {
 				limit = { 
 					has_holding_type = castle_holding
@@ -3217,11 +3622,24 @@ BTWK_building_setup = {
 					limit = { 
 						OR = {
 							duchy.title_capital_county.title_province = this # Is duchy capital
-							kingdom.title_capital_county.title_province = this # Is kingdom capital							
+							kingdom.title_capital_county.title_province = this # Is kingdom capital		
 						}
 					}	
-					add_building = castle_02
-				}					
+					holding_district = { add_building = castle_02 }
+				}
+				if = {
+					limit = { NOT = { province_has_district = walls_district } }
+					add_regular_district = walls_district
+				}	
+				if = {
+					limit = { has_building_or_higher = castle_02 }
+					random_built_regular_district = {
+						limit = { 
+							has_building = pb_walls_01
+						}
+						upgrade_building_effect = pb_walls_02
+					}
+				}
 				if = {
 					limit = {
 						OR = {
@@ -3231,13 +3649,12 @@ BTWK_building_setup = {
 							terrain = floodplains
 						}
 					}
-					add_building = curtain_walls_01
-					if = {
-						limit = { has_building_or_higher = castle_02 }
-						random = {
-							chance = 50
-							add_building = curtain_walls_02
+					random_built_regular_district = {
+						limit = { 
+							has_free_building_slot = yes
+							can_have_building = outer_walls_1
 						}
+						add_building = outer_walls_1
 					}
 				}
 				else_if = {
@@ -3246,32 +3663,17 @@ BTWK_building_setup = {
 							terrain = taiga
 							terrain = forest
 							terrain = jungle
-						}
-					}
-					add_building = ramparts_01
-					if = {
-						limit = { has_building_or_higher = castle_02 }
-						random = {
-							chance = 50
-							add_building = ramparts_02
-						}
-					}
-				}
-				else_if = {
-					limit = {
-						OR = {
 							terrain = mountains
 							terrain = desert_mountains
 							terrain = hills
 						}
 					}
-					add_building = hill_forts_01
-					if = {
-						limit = { has_building_or_higher = castle_02 }
-						random = {
-							chance = 50
-							add_building = hill_forts_02
+					random_built_regular_district = {
+						limit = { 
+							has_free_building_slot = yes
+							can_have_building = ramparts_1
 						}
+						add_building = ramparts_1
 					}
 				}
 			}
@@ -3285,18 +3687,40 @@ BTWK_building_setup = {
 						terrain = hills
 					}
 				}
-				add_building = hill_forts_01
-				random = {
-					chance = 50
-					add_building = hill_forts_02
+				if = {
+					limit = { NOT = { province_has_district = walls_district } }
+					add_regular_district = walls_district
+				}
+				random_built_regular_district = {
+					limit = { 
+						has_free_building_slot = yes
+						can_have_building = ramparts_1
+					}
+					add_building = ramparts_1
 				}
 			}
 			if = {
 				limit = { 
 					has_holding_type = tribal_holding
-					title_province = { geographical_region = btwk_world_britannia }
+					geographical_region = btwk_world_britannia
 				}
-				add_building = palisades_01
+				if = {
+					limit = { NOT = { province_has_district = tribal_military_district } }
+					add_regular_district = tribal_military_district
+				}
+				random_built_regular_district = {
+					limit = { 
+						has_building = pb_tribal_military_01
+					}
+					upgrade_building_effect = pb_tribal_military_02
+				}
+				random_built_regular_district = {
+					limit = { 
+						has_free_building_slot = yes
+						can_have_building = fortified_holds_1
+					}
+					add_building = fortified_holds_1
+				}
 				if = {
 					limit = { 
 						OR = {
@@ -3304,20 +3728,107 @@ BTWK_building_setup = {
 							kingdom.title_capital_county.title_province = this # Is kingdom capital							
 						}
 					}	
-					add_building = palisades_02
+					random_built_regular_district = {
+						limit = { 
+							has_building = fortified_holds_1
+						}
+						upgrade_building_effect = fortified_holds_2
+					}
 				}
-				random = {					
+				random = {
 					chance = 50
-					add_building = war_camps_01
+					build_or_upgrade_random_district_building = tribal_military_district
+				}
+				random = {
+					chance = 67
+					if = {
+						limit = { NOT = { province_has_district = tribal_economy_prestige_district } }
+						add_regular_district = tribal_economy_prestige_district
+					}
 				}
 			}
 			
+			# This only adds and upgrades buildings - if you want more districts,
+			# then override the relevant script value in 00_building_values.txt
 			if = {
 				limit = { 
 					has_holding = yes
-					title_province = { geographical_region = btwk_world_britannia }
+					geographical_region = btwk_world_britannia
 				}
-				generate_building = yes
+				set_variable = {
+					name = num_additional_starting_buildings
+					value = 1
+				}
+			}
+			while = {
+				count = this.var:num_additional_starting_buildings
+				random_list = {
+					25 = {
+						trigger = {
+							resource_district = {
+								OR = {
+									free_building_slots >= 1
+									any_district_building = {
+										include_inactive = yes
+										can_building_be_upgraded = yes
+									}
+								}
+							}
+						}
+						resource_district = {
+							save_scope_as = district_to_build_in
+						}
+					}
+					20 = {
+						trigger = {
+							holding_district = {
+								OR = {
+									free_building_slots >= 1
+									any_district_building = {
+										include_inactive = yes
+										can_building_be_upgraded = yes
+									}
+								}
+							}
+						}
+						holding_district = {
+							save_scope_as = district_to_build_in
+						}
+					}
+					55 = {
+						trigger = {
+							any_built_regular_district = {
+								OR = {
+									free_building_slots >= 1
+									any_district_building = {
+										include_inactive = yes
+										can_building_be_upgraded = yes
+									}
+								}
+							}
+						}
+						random_built_regular_district = {
+							limit = {
+								OR = {
+									free_building_slots >= 1
+									any_district_building = {
+										include_inactive = yes
+										can_building_be_upgraded = yes
+									}
+								}
+							}
+							save_scope_as = district_to_build_in
+						}
+					}
+				}
+				if = {
+					limit = { exists = scope:district_to_build_in }
+					build_or_upgrade_random_district_building = { district = scope:district_to_build_in }
+				}
+				else_if = {
+					limit = { exists = scope:new_district_type }
+					add_regular_district = scope:new_district_type
+				}
 			}
 		}
 		
@@ -3327,11 +3838,11 @@ BTWK_building_setup = {
 			if = {
 				limit = {
 					title_province = {
-						has_special_building_slot = no
+						has_special_district_slot = no
 					}
 				}
 				title_province = {
-					add_special_building_slot = holy_site_cathedral_01
+					add_special_district_slot = holy_site_cathedral_01
 				}
 			}
 		}
@@ -3378,15 +3889,31 @@ BTWK_laeti_setup = {
 					modifier = laeti_settlement 
 					years = 100 
 				}
-				add_building = palisades_01
-				add_building = war_camps_01
-				random_list = {
-					50 = {
-						add_building = palisades_02
+				if = {
+					limit = { NOT = { province_has_district = tribal_military_district } }
+					add_regular_district = tribal_military_district
+				}
+				random_built_regular_district = {
+					limit = { 
+						has_building = pb_tribal_military_01
 					}
-					50 = {
-						add_building = war_camps_02
+					upgrade_building_effect = pb_tribal_military_02
+				}
+				random_built_regular_district = {
+					limit = { 
+						has_free_building_slot = yes
+						can_have_building = fortified_holds_1
 					}
+					add_building = fortified_holds_1
+					upgrade_building_effect = fortified_holds_2
+				}
+				random_built_regular_district = {
+					limit = { 
+						has_free_building_slot = yes
+						can_have_building = warrior_households_1
+					}
+					add_building = warrior_households_1
+					upgrade_building_effect = warrior_households_2
 				}
 			}
 			create_maa_regiment = {
@@ -3416,8 +3943,35 @@ BTWK_laeti_setup = {
 					modifier = laeti_settlement 
 					years = 100 
 				}
-				add_building = palisades_01
-				add_building = war_camps_01
+				if = {
+					limit = { NOT = { province_has_district = tribal_military_district } }
+					add_regular_district = tribal_military_district
+				}
+				random_built_regular_district = {
+					limit = { 
+						has_building = pb_tribal_military_01
+					}
+					upgrade_building_effect = pb_tribal_military_02
+				}
+				random_built_regular_district = {
+					limit = { 
+						has_free_building_slot = yes
+						can_have_building = fortified_holds_1
+					}
+					add_building = fortified_holds_1
+					upgrade_building_effect = fortified_holds_2
+				}
+				random_built_regular_district = {
+					limit = { 
+						has_free_building_slot = yes
+						can_have_building = warrior_households_1
+					}
+					add_building = warrior_households_1
+					random = {
+						chance = 50
+						upgrade_building_effect = warrior_households_2
+					}
+				}
 			}
 			create_maa_regiment = {
 				type = light_footmen

@@ -932,8 +932,8 @@
 	458.1.1 = {
 		birth = "458.1.1"
 	}
-	480.1.1 = {
-		give_nickname = nick_the_falcon
+	479.1.1 = {
+		give_nickname = nick_westerfalea
 	}
 	500.1.1 = {
 		death = "500.1.1"
@@ -1286,6 +1286,33 @@
 	}
 	405.1.1 = {
 		death = yes
+		effect_even_if_dead = {
+			# Offmap, so we're giving him Woodnesborough, Eastry (eventually we probably want him somewhere in Angeln)
+			province:143 = {
+				set_variable = hide_location_for_saint
+			}
+			# He's not actually buried here, shouldn't be able to get relics from her
+			set_dead_character_variable = {
+				name = no_corpse_left
+				value = yes
+				years = 1
+			}
+			pam_canonize_saint_effect = {	
+				CANONIZER = root
+				CANDIDATE = root
+				CONSECRATION_PROVINCE = province:143
+				PRESET = yes
+			}
+			faith:anglo_saxon_pagan = {
+				if = {
+					limit = {
+						main_rite = { is_rite_enabled = yes }
+						NOT = { has_saint_character = root }
+					}
+					add_saint = { character = root }
+				}
+			}
+		}
 	}
 }
 
