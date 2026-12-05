@@ -3,7 +3,7 @@ tags={
 	"Total Conversion"
 	"History"
 }
-name="The Winter King"
+name="The Winter King Gallia Branch"
 replace_path="common/achievements"
 replace_path="common/culture/cultures"
 replace_path="common/culture/name_lists"
