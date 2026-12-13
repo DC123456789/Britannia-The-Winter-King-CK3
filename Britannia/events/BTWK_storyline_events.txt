@@ -2778,6 +2778,7 @@ BTWK_story_event.0501 = {
 	right_portrait = {
 		character = scope:mordred
 		animation = anger
+		trigger = { scope:mordred != scope:arthur }
 	}
 	
 	immediate = {
@@ -2791,10 +2792,13 @@ BTWK_story_event.0501 = {
 				remove_variable = BTWK_regent_flag
 			}
 			remove_variable = BTWK_regent_flag
-			scope:mordred = {
-				add_opinion = {
-					target = root
-					modifier = usurped_title
+			if = {
+				limit = { this != scope:mordred }
+				scope:mordred = {
+					add_opinion = {
+						target = root
+						modifier = usurped_title
+					}
 				}
 			}
 			if = {
