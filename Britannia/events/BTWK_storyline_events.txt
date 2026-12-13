@@ -2911,7 +2911,18 @@ BTWK_story_event.0503 = {
 	type = character_event
 	content_source = dlc_BTWK
 	title = BTWK_story_event.0503.t
-	desc = BTWK_story_event.0503.desc
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = {
+					scope:arthur = character:3
+					scope:mordred = character:5
+				}
+				desc = BTWK_story_event.0503.desc.mordred_arthur
+			}
+			desc = BTWK_story_event.0503.desc
+		}
+	}
 	theme = realm
 
 	left_portrait = {
@@ -2926,8 +2937,8 @@ BTWK_story_event.0503 = {
 	}
 	
 	immediate = {
-		save_scope_as = scope:mordred
-		scope:previous_holder ?= { save_scope_as = scope:arthur }
+		save_scope_as = mordred
+		scope:previous_holder ?= { save_scope_as = arthur }
 		title:k_dumnonia = { 
 			remove_variable = BTWK_arthur_regency_enabled
 			remove_variable = BTWK_regent_flag
@@ -2936,7 +2947,7 @@ BTWK_story_event.0503 = {
 	}
 
 	option = {
-		name = BTWK_story_event.0501.a
+		name = BTWK_story_event.0503.a
 		title:d_throne_dumnonia = { set_landless_title = no }
 		destroy_title = title:d_throne_dumnonia
 	}
