@@ -2604,6 +2604,10 @@ BTWK_story_event.0500 = {
 		if = {
 			limit = { this = scope:arthur }
 			hidden_effect = {
+				# Needs to be set first to block BTWK_story_event.0502 from firing
+				title:k_dumnonia = { 
+					set_variable = BTWK_arthur_regency_enabled
+				}
 				if = {
 					limit = { NOT = { has_title = title:k_dumnonia } }
 					create_title_and_vassal_change = {
@@ -2651,8 +2655,7 @@ BTWK_story_event.0500 = {
 				}
 			}
 			custom_tooltip = BTWK_story_event.0500.a.tt
-			title:k_dumnonia = { 
-				set_variable = BTWK_arthur_regency_enabled
+			title:k_dumnonia = {
 				set_variable = BTWK_regent_flag
 			}
 			set_variable = BTWK_regent_flag
@@ -2722,36 +2725,38 @@ BTWK_story_event.0500 = {
 
 	option = {
 		name = {
-			first_valid = {
-				triggered_desc = {
-					trigger = { this = scope:arthur }
-					desc = BTWK_story_event.0500.a.arthur
-				}
-				triggered_desc = {
-					trigger = { this = scope:mordred }
-					desc = BTWK_story_event.0500.a.mordred
-				}
-				triggered_desc = {
-					trigger = { 
-						any_liege_or_above = {
-							this = scope:arthur
+			text = {
+				first_valid = {
+					triggered_desc = {
+						trigger = { this = scope:arthur }
+						desc = BTWK_story_event.0500.a.arthur
+					}
+					triggered_desc = {
+						trigger = { this = scope:mordred }
+						desc = BTWK_story_event.0500.a.mordred
+					}
+					triggered_desc = {
+						trigger = { 
+							any_liege_or_above = {
+								this = scope:arthur
+							}
 						}
+						desc = BTWK_story_event.0500.a.dumnonia_vassal
 					}
-					desc = BTWK_story_event.0500.a.dumnonia_vassal
-				}
-				triggered_desc = {
-					trigger = { 
-						is_briton_or_latin_culture_trigger = yes
+					triggered_desc = {
+						trigger = { 
+							is_briton_or_latin_culture_trigger = yes
+						}
+						desc = BTWK_story_event.0500.a.other_briton
 					}
-					desc = BTWK_story_event.0500.a.other_briton
-				}
-				triggered_desc = {
-					trigger = { 
-						is_unromanized_germanic_culture_trigger = yes
+					triggered_desc = {
+						trigger = { 
+							is_unromanized_germanic_culture_trigger = yes
+						}
+						desc = BTWK_story_event.0500.a.anglo_saxon
 					}
-					desc = BTWK_story_event.0500.a.anglo_saxon
+					desc = BTWK_story_event.0500.a
 				}
-				desc = BTWK_story_event.0500.a
 			}
 		}
 	}
@@ -2808,39 +2813,40 @@ BTWK_story_event.0501 = {
 		}
 	}
 
-	# Arthur
 	option = {
 		name = {
-			first_valid = {
-				triggered_desc = {
-					trigger = { this = scope:arthur }
-					desc = BTWK_story_event.0501.a.arthur
-				}
-				triggered_desc = {
-					trigger = { this = scope:mordred }
-					desc = BTWK_story_event.0501.a.mordred
-				}
-				triggered_desc = {
-					trigger = { 
-						any_liege_or_above = {
-							this = scope:arthur
+			text = {
+				first_valid = {
+					triggered_desc = {
+						trigger = { this = scope:arthur }
+						desc = BTWK_story_event.0501.a.arthur
+					}
+					triggered_desc = {
+						trigger = { this = scope:mordred }
+						desc = BTWK_story_event.0501.a.mordred
+					}
+					triggered_desc = {
+						trigger = { 
+							any_liege_or_above = {
+								this = scope:arthur
+							}
 						}
+						desc = BTWK_story_event.0501.a.dumnonia_vassal
 					}
-					desc = BTWK_story_event.0501.a.dumnonia_vassal
-				}
-				triggered_desc = {
-					trigger = { 
-						is_briton_or_latin_culture_trigger = yes
+					triggered_desc = {
+						trigger = { 
+							is_briton_or_latin_culture_trigger = yes
+						}
+						desc = BTWK_story_event.0501.a.other_briton
 					}
-					desc = BTWK_story_event.0501.a.other_briton
-				}
-				triggered_desc = {
-					trigger = { 
-						is_unromanized_germanic_culture_trigger = yes
+					triggered_desc = {
+						trigger = { 
+							is_unromanized_germanic_culture_trigger = yes
+						}
+						desc = BTWK_story_event.0501.a.anglo_saxon
 					}
-					desc = BTWK_story_event.0501.a.anglo_saxon
+					desc = BTWK_story_event.0501.a
 				}
-				desc = BTWK_story_event.0501.a
 			}
 		}
 	}
@@ -2910,7 +2916,24 @@ BTWK_story_event.0503 = {
 	type = character_event
 	content_source = dlc_BTWK
 	title = BTWK_story_event.0503.t
-	desc = BTWK_story_event.0503.desc
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = {
+					scope:arthur = character:3
+					scope:mordred = character:5
+				}
+				desc = BTWK_story_event.0503.desc.mordred_arthur
+			}
+			triggered_desc = {
+				trigger = {
+					scope:mordred = character:5
+				}
+				desc = BTWK_story_event.0503.desc.mordred
+			}
+			desc = BTWK_story_event.0503.desc
+		}
+	}
 	theme = realm
 
 	left_portrait = {
@@ -2925,8 +2948,8 @@ BTWK_story_event.0503 = {
 	}
 	
 	immediate = {
-		save_scope_as = scope:mordred
-		scope:previous_holder ?= { save_scope_as = scope:arthur }
+		save_scope_as = mordred
+		scope:previous_holder ?= { save_scope_as = arthur }
 		title:k_dumnonia = { 
 			remove_variable = BTWK_arthur_regency_enabled
 			remove_variable = BTWK_regent_flag
@@ -2935,7 +2958,7 @@ BTWK_story_event.0503 = {
 	}
 
 	option = {
-		name = BTWK_story_event.0501.a
+		name = BTWK_story_event.0503.a
 		title:d_throne_dumnonia = { set_landless_title = no }
 		destroy_title = title:d_throne_dumnonia
 	}
