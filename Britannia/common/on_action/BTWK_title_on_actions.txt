@@ -819,6 +819,36 @@ btwk_on_rank_up = {
 	}
 }
 
+# A character gains a vassal
+# root = character gaining vassal
+# scope:vassal = vassal being gained
+# scope:old_liege = the previous liege of the vassal. Might be the null character (vassal used to be a non-ruler or independent), so make sure to use "exists" checks where relevant
+on_vassal_gained = {
+	on_actions = {
+		btwk_on_vassal_gained
+	}
+}
+
+btwk_on_vassal_gained = {
+	effect = {
+		# Offmap ruler immediately become independent again
+		if = {
+			limit = { scope:vassal = { has_trait = offmap_ruler } }
+			create_title_and_vassal_change = {
+				type = independency
+				save_scope_as = change
+			}
+			scope:vassal = {
+				change_liege_or_become_independent = {
+					CHANGE = scope:change
+					VASSAL = this
+				}
+			}
+			resolve_title_and_vassal_change = scope:change
+		}
+	}
+}
+
 # A vassal changes their liege
 # root = vassal changing their status
 # scope:old_liege = the previous liege of the vassal
@@ -861,7 +891,7 @@ btwk_on_vassal_change = {
 				}
 				BTWK_britannia_high_king_reform_centralize_the_church_check_modifier_effect = yes
 			}
-			scope:old_liege = {
+			scope:old_liege ?= {
 				if = {
 					limit = {
 						has_title = title:e_britannia

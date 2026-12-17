@@ -48,3 +48,59 @@ rite_creation_cost_mult = {
 		}
 	}
 }
+
+
+############################
+# Faith Rite Growth System #
+############################
+
+@rite_growth_counties_per_rite = 280			# BTWK - 4x multipler from vanilla
+@rite_growth_fallback_min_counties = 200
+
+# @constants above are the Default branched_rite frequency/amount settings
+# Frequency scales spawn and heresy cooldowns
+# Amount scales target count and the minimum size
+rite_growth_counties_per_rite = {
+	if = {
+		limit = { has_game_rule = much_fewer_branched_rite_amount }
+		value = 560
+	}
+	else_if = {
+		limit = { has_game_rule = fewer_branched_rite_amount }
+		value = 400
+	}
+	else_if = {
+		limit = { has_game_rule = more_branched_rite_amount }
+		value = 200
+	}
+	else_if = {
+		limit = { has_game_rule = much_more_branched_rite_amount }
+		value = 140
+	}
+	else = {
+		value = @rite_growth_counties_per_rite
+	}
+}
+
+# In faith scope, how many counties the fallback pulse needs
+rite_growth_fallback_min_counties = {
+	if = {
+		limit = { has_game_rule = much_fewer_branched_rite_amount }
+		value = 600
+	}
+	else_if = {
+		limit = { has_game_rule = fewer_branched_rite_amount }
+		value = 400
+	}
+	else_if = {
+		limit = { has_game_rule = more_branched_rite_amount }
+		value = 160
+	}
+	else_if = {
+		limit = { has_game_rule = much_more_branched_rite_amount }
+		value = 120
+	}
+	else = {
+		value = @rite_growth_fallback_min_counties
+	}
+}
