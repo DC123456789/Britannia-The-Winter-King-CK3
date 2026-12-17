@@ -376,7 +376,26 @@ ep3_become_landed_transfer_effect = {
 				}
 			}
 			government_type:herder_government = {
-				change_government = herder_government
+				if = {
+					limit = {
+						OR = {
+							scope:ascended_throne_value = flag:seized_pastureland
+							is_ai = no
+							highest_held_title_tier > tier_county
+						}
+					}
+					every_held_title = {
+						limit = {
+							tier = tier_county
+							title_province = { has_holding_type = herder_holding }
+						}
+						title_province = { set_holding_type = nomad_holding }
+					}
+					change_government = nomad_government
+				}
+				else = {
+					change_government = herder_government
+				}
 			}
 			government_type:celestial_government = {
 				change_government = celestial_government
@@ -400,7 +419,20 @@ ep3_become_landed_transfer_effect = {
 				else = { change_government = feudal_government }
 			}
 			fallback = {
-				change_government = scope:old_government
+				if = {
+					limit = {
+						scope:old_government = {
+							OR = {
+								government_type_has_flag = government_is_theocracy
+								government_type_has_flag = government_is_republic
+							}
+						}
+					}
+					assign_feudal_governments_effect = yes
+				}
+				else = {
+					change_government = scope:old_government
+				}
 			}
 		}
 	}

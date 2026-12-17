@@ -3336,6 +3336,15 @@ offer_courtier_interaction = {
 				}
 			}
 		}
+		trigger_if = {
+			limit = {
+				exists = scope:secondary_actor
+			}
+			scope:secondary_actor = {
+				is_courtier_of = scope:actor
+				is_ruler = no
+			}
+		}
 
 		#limit range for landless adventurers/merchants
 		exceptional_diplo_range_trigger = {
@@ -3662,9 +3671,11 @@ offer_courtier_interaction = {
 							every_child = {
 								limit = {
 									is_adult = no
-									is_courtier_of = scope:recipient
+									is_courtier_of = scope:actor
+									is_hostage = no
+									NOT = { is_heir_of = scope:actor }
 								}
-								scope:actor = {
+								scope:recipient = {
 									add_courtier = prev
 								}
 							}
@@ -3705,9 +3716,11 @@ offer_courtier_interaction = {
 							every_child = {
 								limit = {
 									is_adult = no
-									is_courtier_of = scope:recipient
+									is_courtier_of = scope:actor
+									is_hostage = no
+									NOT = { is_heir_of = scope:actor }
 								}
-								scope:actor = {
+								scope:recipient = {
 									add_courtier = prev
 								}
 							}

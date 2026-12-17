@@ -183,6 +183,44 @@ duchy_feudal_throne_kingdom = {
 	priority = 27
 }
 
+# Independent dukes of certain culture groups are known as Petty Kings instead of Dukes
+duke_feudal_independent = {
+	type = character
+	gender = male
+	special = holder
+	tier = duchy
+	priority = 27
+	flavourization_rules = {
+		only_independent = yes
+		only_primary_tier = yes
+	}
+	governments = { feudal_government pre_feudal_government clan_government tribal_government }
+	heritages = { heritage_north_germanic heritage_west_germanic heritage_brythonic heritage_pictish }
+}
+duke_feudal_independent_female = {
+	type = character
+	gender = female
+	special = holder
+	tier = duchy
+	priority = 27
+	flavourization_rules = {
+		only_independent = yes
+		only_primary_tier = yes
+	}
+	governments = { feudal_government pre_feudal_government clan_government tribal_government }
+	heritages = { heritage_north_germanic heritage_west_germanic heritage_brythonic heritage_pictish }
+}
+duchy_feudal_independent = {
+	type = title
+	tier = duchy
+	governments = { feudal_government pre_feudal_government clan_government tribal_government }
+	heritages = { heritage_north_germanic heritage_west_germanic heritage_brythonic heritage_pictish }
+	flavourization_rules = {
+		only_independent = yes
+		only_primary_tier = yes
+	}
+	priority = 28
+}
 
 ##############################################
 # Special cultural titles (sorted by culture, then government special).
@@ -940,6 +978,7 @@ king_administrative_independent_male_greek = {
 	name_lists = { name_list_greek name_list_romanosyrian name_list_romanoegyptian }
 	flavourization_rules = {
 		only_independent = yes
+		only_primary_tier = yes
 	}
 }
 king_administrative_independent_female_greek = {
@@ -951,6 +990,7 @@ king_administrative_independent_female_greek = {
 	governments = { administrative_government sub_roman_government sub_roman_no_dlc_government germanic_government germanic_no_dlc_government }
 	flavourization_rules = {
 		only_independent = yes
+		only_primary_tier = yes
 	}
 }
 kingdom_administrative_independent_greek = {
@@ -960,6 +1000,7 @@ kingdom_administrative_independent_greek = {
 	governments = { administrative_government sub_roman_government sub_roman_no_dlc_government germanic_government germanic_no_dlc_government }
 	flavourization_rules = {
 		only_independent = yes
+		only_primary_tier = yes
 	}
 }
 emperor_feudal_male_greek = {
@@ -1074,6 +1115,47 @@ county_feudal_romanobritish = {
 	type = title
 	tier = county
 	priority = 18
+	governments = { feudal_government pre_feudal_government sub_roman_government sub_roman_no_dlc_government germanic_government germanic_no_dlc_government clan_government tribal_government }
+	name_lists = { name_list_romanobritish }
+	flavourization_rules = {
+		ignore_top_liege_government = yes
+	}
+}
+# Special loc for Celemion/Atrebatia
+duke_feudal_male_romanobritish_d_east_dumnonia = {
+	type = character
+	gender = male
+	special = holder
+	tier = duchy
+	priority = 27
+	governments = { pre_feudal_government tribal_government }
+	name_lists = { name_list_romanobritish }
+	titles = { d_eastdumnonia }
+	flavourization_rules = {
+		ignore_top_liege_government = yes
+		spouse_takes_title = no
+	}
+}
+duke_feudal_female_romanobritish_d_east_dumnonia = {
+	type = character
+	gender = female
+	special = holder
+	tier = duchy
+	priority = 27
+	governments = { pre_feudal_government tribal_government }
+	name_lists = { name_list_romanobritish }
+	titles = { d_eastdumnonia }
+	flavourization_rules = {
+		ignore_top_liege_government = yes
+		spouse_takes_title = no
+	}
+}
+duke_feudal_female_romanobritish = {
+	type = character
+	gender = female
+	special = holder
+	tier = duchy
+	priority = 27
 	governments = { feudal_government pre_feudal_government sub_roman_government sub_roman_no_dlc_government germanic_government germanic_no_dlc_government clan_government tribal_government }
 	name_lists = { name_list_romanobritish }
 	flavourization_rules = {
@@ -2584,9 +2666,6 @@ king_feudal_male_west_germanic_group = {
 	priority = 47
 	governments = { feudal_government pre_feudal_government administrative_government sub_roman_government sub_roman_no_dlc_government germanic_government germanic_no_dlc_government clan_government tribal_government }
 	heritages = { heritage_west_germanic }
-	flavourization_rules = {
-		only_independent = yes
-	}
 }
 king_feudal_female_west_germanic_group = {
 	type = character
@@ -2596,9 +2675,6 @@ king_feudal_female_west_germanic_group = {
 	priority = 47
 	governments = { feudal_government pre_feudal_government administrative_government sub_roman_government sub_roman_no_dlc_government germanic_government germanic_no_dlc_government clan_government tribal_government }
 	heritages = { heritage_west_germanic }
-	flavourization_rules = {
-		only_independent = yes
-	}
 }
 kingdom_feudal_west_germanic_group = {
 	type = title
@@ -2606,9 +2682,6 @@ kingdom_feudal_west_germanic_group = {
 	priority = 47
 	governments = { feudal_government pre_feudal_government administrative_government sub_roman_government sub_roman_no_dlc_government germanic_government germanic_no_dlc_government clan_government tribal_government }
 	heritages = { heritage_west_germanic }
-	flavourization_rules = {
-		only_independent = yes
-	}
 }
 # Special Bretwalda / King title for Aengland
 emperor_feudal_male_west_germanic_group_aengland = {
@@ -4972,78 +5045,44 @@ duchy_feudal = {
 	}
 	priority = 27
 }
-# Independent dukes of certain culture groups are known as Petty Kings instead of Dukes
-# DOESN'T WORK PROPERLY - all duchies held by independent rulers get labelled as petty kingdoms, even
-# if the ruler is king tier or above!
-# duke_feudal_independent = {
-	# type = character
-	# gender = male
-	# special = holder
-	# tier = duchy
-	# priority = 27
-	# flavourization_rules = {
-	# 	only_independent = yes
-	# }
-	# governments = { feudal_government pre_feudal_government clan_government tribal_government }
-	# heritages = { heritage_north_germanic heritage_west_germanic heritage_frankish heritage_brythonic heritage_pictish }
-# }
-# duke_feudal_independent_female = {
-	# type = character
-	# gender = female
-	# special = holder
-	# tier = duchy
-	# priority = 27
-	# flavourization_rules = {
-	# 	only_independent = yes
-	# }
-	# governments = { feudal_government pre_feudal_government clan_government tribal_government }
-	# heritages = { heritage_north_germanic heritage_west_germanic heritage_frankish heritage_brythonic heritage_pictish }
-# }
-# duchy_feudal_independent = {
-	# type = title
-	# tier = duchy
-	# governments = { feudal_government pre_feudal_government clan_government tribal_government }
-	# heritages = { heritage_north_germanic heritage_west_germanic heritage_frankish heritage_brythonic heritage_pictish }
-	# flavourization_rules = {
-	# 	only_independent = yes
-	# }
-	# priority = 28
-# }
 
-# duke_feudal_independent_romanobritish = {
-	# type = character
-	# gender = male
-	# special = holder
-	# tier = duchy
-	# priority = 28
-	# flavourization_rules = {
-	# 	only_independent = yes
-	# }
-	# governments = { feudal_government pre_feudal_government clan_government tribal_government }
-	# name_lists = { name_list_romanobritish }
-# }
-# duke_feudal_independent_female_romanobritish = {
-	# type = character
-	# gender = female
-	# special = holder
-	# tier = duchy
-	# priority = 28
-	# flavourization_rules = {
-	# 	only_independent = yes
-	# }
-	# governments = { feudal_government pre_feudal_government clan_government tribal_government }
-	# name_lists = { name_list_romanobritish }
-# }
-# duchy_feudal_independent_romanobritish = {
-	# type = title
-	# tier = duchy
-	# governments = { feudal_government pre_feudal_government clan_government tribal_government }
-	# name_lists = { name_list_romanobritish }
-	# flavourization_rules = {
-	# 	only_independent = yes
-	# }
-	# priority = 28
-# }
+duke_feudal_independent_romanobritish = {
+	type = character
+	gender = male
+	special = holder
+	tier = duchy
+	priority = 28
+	flavourization_rules = {
+		only_independent = yes
+		only_primary_tier = yes
+	}
+	governments = { feudal_government pre_feudal_government clan_government tribal_government }
+	name_lists = { name_list_romanobritish name_list_britannic }
+}
+duke_feudal_independent_female_romanobritish = {
+	type = character
+	gender = female
+	special = holder
+	tier = duchy
+	priority = 28
+	flavourization_rules = {
+		only_independent = yes
+		only_primary_tier = yes
+	}
+	governments = { feudal_government pre_feudal_government clan_government tribal_government }
+	name_lists = { name_list_romanobritish name_list_britannic }
+}
+duchy_feudal_independent_romanobritish = {
+	type = title
+	tier = duchy
+	governments = { feudal_government pre_feudal_government clan_government tribal_government }
+	name_lists = { name_list_romanobritish name_list_britannic }
+	flavourization_rules = {
+		only_independent = yes
+		only_primary_tier = yes
+	}
+	priority = 28
+}
 # The Belgae is also known as a Petty kingdom even if vassalized
 duke_feudal_independent_romanobritish_belgae = {
 	type = character
