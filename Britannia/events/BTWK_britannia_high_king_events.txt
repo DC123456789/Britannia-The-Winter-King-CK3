@@ -3870,11 +3870,27 @@ BTWK_britannia_high_king.0186 = {
 					title_capital_county.title_province = { geographical_region = btwk_world_britannia }
 					root = { can_create_formable_title = { TITLE = prev } }
 				}
+				save_scope_as = new_roman_duchy_title
 				set_variable = roman_title_created_de_jure
 				check_de_jure_liege_effect = yes
 				every_in_list = {
 					variable = roman_de_jure_affected_territory
 					check_de_jure_liege_effect = yes
+				}
+				# And destroy all the Celtic-but-not-Roman duchies in controlled areas
+				every_in_global_list = {
+					variable = celtic_duchy_list
+					if = {
+						limit = {
+							is_capital_in_roman_duchy_trigger = { DUCHY = scope:new_roman_duchy_title }
+							NOT = { has_variable_list = roman_de_jure_territory }
+						}
+						if = {
+							limit = { exists = holder }
+							# destroy_title must be in character scope to work
+							holder = { destroy_title = prev }
+						}
+					}
 				}
 			}
 		}
@@ -4029,11 +4045,9 @@ BTWK_britannia_high_king.0187 = {
 				has_variable = HK_reform_restore_imperial_dignity_supporter
 				NOT = { government_has_flag = government_is_tribal }
 			}
-			flag:sub_roman = { # sub_roman_government / Sub-Roman
-				save_scope_value_as = {
-					name = has_selected_a_government
-					value = flag:sub_roman
-				}
+			save_scope_value_as = {	# sub_roman_government / Sub-Roman
+				name = has_selected_a_government
+				value = flag:sub_roman
 			}
 			change_to_administrative_effect = yes
 			save_scope_as = recipient
