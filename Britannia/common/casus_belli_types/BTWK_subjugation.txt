@@ -82,7 +82,19 @@
 	ignore_effect = change_title_holder
 
 	valid_to_start = {
-		scope:target = scope:attacker.primary_title.title_capital_county.kingdom
+		OR = {
+			scope:target = scope:attacker.primary_title.title_capital_county.kingdom
+			AND = {
+				scope:attacker = { has_variable = BTWK_claimed_northumbria }
+				scope:attacker.primary_title.title_capital_county.kingdom = {
+					OR = {
+						this = title:k_bernicia
+						this = title:k_deira
+						this = title:k_northumbria
+					}
+				}
+			}
+		}
 	}
 
 	should_invalidate = {

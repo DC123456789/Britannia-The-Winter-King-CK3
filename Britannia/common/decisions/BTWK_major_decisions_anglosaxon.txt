@@ -521,3 +521,156 @@ BTWK_rise_of_anglo_saxon_kingdom_decision = {
 		base = 0		# Handled by event
 	}
 }
+
+BTWK_claim_northumbria_decision = {
+	picture = {
+		reference = "gfx/interface/illustrations/decisions/ep3_decision_varangian_guard.dds"
+	}
+	decision_group_type = major
+
+	ai_check_interval_by_tier = {
+		barony = 0
+		county = 0
+		duchy = 24
+		kingdom = 24
+		empire = 36
+		hegemony = 0
+	}
+
+	desc = BTWK_claim_northumbria_decision_desc
+
+	is_shown = {
+		can_create_germanic_title_culture_trigger = yes
+		OR = {
+			has_title = title:k_bernicia
+			has_title = title:k_deira
+			AND = {
+				highest_held_title_tier <= tier_duchy
+				OR = {
+					primary_title.kingdom = title:k_bernicia
+					primary_title.kingdom = title:k_deira
+				}
+			}
+			AND = {
+				highest_held_title_tier <= tier_county
+				capital_county.var:anglo_saxon_duchy ?= {
+					OR = {
+						kingdom = title:k_bernicia
+						kingdom = title:k_deira
+					}
+				}
+			}
+		}
+		NAND = {
+			has_title = title:k_bernicia
+			has_title = title:k_deira
+		}
+		NOT = { title:k_northumbria = { has_variable = title_has_been_created } }
+		NOT = { has_variable = BTWK_claimed_northumbria }
+	}
+
+	is_valid = {
+		is_independent_ruler = yes
+		government_is_not_tribal_trigger = yes
+		is_adult = yes
+		prestige_level >= 3
+		OR = {
+			has_title = title:k_bernicia
+			has_title = title:k_deira
+		}
+	}
+
+	effect = {
+		if = {
+			limit = { NOT = { has_title = title:k_bernicia } }
+			add_unpressed_claim = title:k_bernicia
+		}
+		if = {
+			limit = { NOT = { has_title = title:k_deira } }
+			add_unpressed_claim = title:k_deira
+		}
+		set_variable = BTWK_claimed_northumbria
+		if = {
+			limit = { has_title = title:k_bernicia }
+			title:k_deira = { save_scope_as = other_kingdom }
+		}
+		else_if = {
+			limit = { has_title = title:k_deira }
+			title:k_bernicia = { save_scope_as = other_kingdom }
+		}
+		else_if = {
+			limit = {
+				OR = {
+					AND = {
+						highest_held_title_tier <= tier_duchy
+						primary_title.kingdom = title:k_bernicia
+					}
+					AND = {
+						highest_held_title_tier <= tier_county
+						capital_county.var:anglo_saxon_duchy ?= { kingdom = title:k_bernicia }
+					}
+				}
+			}
+			title:k_deira = { save_scope_as = other_kingdom }
+		}
+		else_if = {
+			limit = {
+				OR = {
+					AND = {
+						highest_held_title_tier <= tier_duchy
+						primary_title.kingdom = title:k_deira
+					}
+					AND = {
+						highest_held_title_tier <= tier_county
+						capital_county.var:anglo_saxon_duchy ?= { kingdom = title:k_deira }
+					}
+				}
+			}
+			title:k_bernicia = { save_scope_as = other_kingdom }
+		}
+		custom_tooltip = {
+			text = BTWK_claim_northumbria_decision_effect_tt
+		}
+		save_scope_as = claimant
+		trigger_event = BTWK_anglo_saxon_invasions.0200
+		every_player = {
+			limit = {
+				this != root
+				can_create_germanic_title_culture_trigger = yes
+				OR = {
+					has_title = title:k_bernicia
+					has_title = title:k_deira
+					AND = {
+						highest_held_title_tier <= tier_duchy
+						OR = {
+							primary_title.kingdom = title:k_bernicia
+							primary_title.kingdom = title:k_deira
+						}
+					}
+					AND = {
+						highest_held_title_tier <= tier_county
+						capital_county.var:anglo_saxon_duchy ?= {
+							OR = {
+								kingdom = title:k_bernicia
+								kingdom = title:k_deira
+							}
+						}
+					}
+				}
+			}
+			trigger_event = BTWK_anglo_saxon_invasions.0200
+		}
+	}
+	
+	cost = {
+		prestige = 500
+	}
+	
+	ai_potential = {
+		always = yes
+	}
+
+	ai_will_do = {
+		base = 1
+	}
+}
