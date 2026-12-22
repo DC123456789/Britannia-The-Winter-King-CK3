@@ -1,0 +1,85 @@
+﻿tgp_portrait_liege_or_ceremonial_liege_emperor_trigger = {
+	# Ceremonial Liege
+	trigger_if = {
+		limit = { tgp_realm_has_ceremonial_liege_trigger = yes }
+		tgp_has_ceremonial_liege_title_trigger = yes
+		primary_title.holder.top_liege.highest_held_title_tier >= tier_hegemony
+	}
+	# Standard Liege
+	trigger_else = {
+		trigger_if = {
+			limit = {
+				is_alive = yes
+			}
+			highest_held_title_tier >= tier_hegemony
+			is_independent_ruler = yes
+		}
+		trigger_else = {
+			scope:highest_held_title_tier >= tier_hegemony
+		}
+	}
+}
+
+# BTWK - vassal king-tiers of advanced governments are dukes, not kings
+BTWK_portrait_is_king_trigger = {
+	trigger_if = {
+		limit = {
+			BTWK_has_advanced_government_trigger = yes
+		}
+		OR = {
+			highest_held_title_tier = tier_empire
+			AND = {
+				is_independent_ruler = yes
+				highest_held_title_tier = tier_kingdom
+			}
+		}
+	}
+	trigger_else = {
+		OR = {
+			highest_held_title_tier = tier_kingdom
+			highest_held_title_tier = tier_empire
+		}
+	}
+	# Make sure Arthurian regent doesn't wear a crown
+	trigger_if = {
+		limit = { 
+			has_title = title:k_dumnonia
+			NOT = {
+				any_held_title = {
+					tier >= tier_kingdom
+					this != title:k_dumnonia
+				}
+			}
+		}
+		NOT = { title:k_dumnonia = { has_variable = BTWK_arthur_regency_enabled } }
+	}
+}
+
+tgp_portrait_liege_or_ceremonial_liege_king_trigger = {
+	# Ceremonial Liege
+	trigger_if = {
+		limit = { tgp_realm_has_ceremonial_liege_trigger = yes }
+		tgp_has_ceremonial_liege_title_trigger = yes
+		BTWK_portrait_is_king_trigger = yes
+	}
+	# BTWK - special Throne of Dumnonia exception (not a conventional ceremonial liege title)
+	trigger_else_if = {
+		limit = { has_title = title:d_throne_dumnonia }
+		always = yes
+	}
+	# Standard Liege
+	trigger_else = {
+		trigger_if = {
+			limit = {
+				is_alive = yes
+			}
+			BTWK_portrait_is_king_trigger = yes
+		}
+		trigger_else = {
+			OR = {
+				scope:highest_held_title_tier = tier_kingdom
+				scope:highest_held_title_tier = tier_empire
+			}
+		}
+	}
+}

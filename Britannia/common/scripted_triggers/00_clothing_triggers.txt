@@ -2217,7 +2217,15 @@ portrait_high_nobles_headgear_trigger = {
 					limit = { culture = { has_clothing_gfx = japanese_clothing_gfx } }
 					tgp_japanese_high_nobility_clothing_trigger = yes
 				}
-				trigger_else = { highest_held_title_tier = tier_duchy }
+				# BTWK - some king-tier rulers may actually be dukes, not kings,
+				# and so should wear noble rather than royal headgear
+				trigger_else = { 
+					OR = {
+						highest_held_title_tier = tier_duchy 
+						highest_held_title_tier = tier_kingdom
+					}
+					BTWK_portrait_is_king_trigger = no
+				}
 				AND = {
 					government_has_flag = government_is_republic
 					primary_title.tier > tier_county
@@ -2266,7 +2274,15 @@ portrait_high_nobles_headgear_trigger = {
 						limit = { culture = { has_clothing_gfx = japanese_clothing_gfx } }
 						tgp_japanese_high_nobility_clothing_trigger = yes
 					}
-					trigger_else = { highest_held_title_tier >= tier_duchy }
+					# BTWK - some king-tier rulers may actually be dukes, not kings,
+					# and so should wear noble rather than royal headgear
+					trigger_else = { 
+						OR = {
+							highest_held_title_tier = tier_duchy 
+							highest_held_title_tier = tier_kingdom
+						}
+						BTWK_portrait_is_king_trigger = no
+					}
 					AND = {
 						government_has_flag = government_is_republic
 						primary_title.tier > tier_county
@@ -2329,6 +2345,7 @@ portrait_high_nobles_headgear_trigger = {
 		liege = {
 			has_diarchy_active_parameter = diarchy_is_co_rulership
 			highest_held_title_tier >= tier_kingdom
+			BTWK_portrait_is_king_trigger = yes
 			NOR = {
 				AND = {
 					government_has_flag = government_is_republic
@@ -2397,6 +2414,7 @@ portrait_royalty_trigger = {
 				liege ?= {
 					has_diarchy_active_parameter = diarchy_is_co_rulership
 					highest_held_title_tier >= tier_kingdom
+					BTWK_portrait_is_king_trigger = yes
 					NOR = {
 						AND = {
 							government_has_flag = government_is_republic

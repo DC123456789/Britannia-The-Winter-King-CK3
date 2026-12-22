@@ -157,6 +157,38 @@ e_britannia = {
 			}
 		}
 		
+		# Nominal Liege/Regent in personal relation summary
+		#
+		# Scopes
+		# ------
+		# root: Inspected character (who holds this title).
+		# target: Character we are evaluating relationships to (usually local player).
+		# title: This title (held by inspected character).
+		# liege: Inspected characters liege.
+		# vassal: Vassal who matches the trigger below, if any.
+		#
+		# Alternate descriptions are provided to trim the extra "Your" before this entry in the summary.
+		#
+		personal_relation_entry = {
+			first_valid = {
+				triggered_desc = {
+					trigger = {
+						exists = scope:target
+						title:d_throne_dumnonia.holder ?= scope:target
+						NOT = { has_title = title:d_throne_dumnonia }
+					}
+					desc = BTWK_dumnonia_personal_relation_nominal_regent_same
+				}
+				triggered_desc = {
+					trigger = { 
+						exists = title:d_throne_dumnonia.holder
+						NOT = { has_title = title:d_throne_dumnonia }
+					}
+					desc = BTWK_dumnonia_personal_relation_nominal_regent_other
+				}
+			}
+		}
+	
 		can_create = {
 			can_create_briton_kingdom_trigger = yes
 		}
@@ -1838,6 +1870,38 @@ e_britannia = {
 			
 			ai_primary_priority = {
 				add = @always_primary_score
+			}
+			
+			# Nominal Liege/Regent in personal relation summary
+			#
+			# Scopes
+			# ------
+			# root: Inspected character (who holds this title).
+			# target: Character we are evaluating relationships to (usually local player).
+			# title: This title (held by inspected character).
+			# liege: Inspected characters liege.
+			# vassal: Vassal who matches the trigger below, if any.
+			#
+			# Alternate descriptions are provided to trim the extra "Your" before this entry in the summary.
+			#
+			personal_relation_entry = {
+				first_valid = {
+					triggered_desc = {
+						trigger = {
+							exists = scope:target
+							title:k_dumnonia.holder ?= scope:target
+							NOT = { has_title = title:k_dumnonia }
+						}
+						desc = BTWK_dumnonia_personal_relation_nominal_liege_same
+					}
+					triggered_desc = {
+						trigger = { 
+							exists = title:k_dumnonia.holder
+							NOT = { has_title = title:k_dumnonia }
+						}
+						desc = BTWK_dumnonia_personal_relation_nominal_liege_other
+					}
+				}
 			}
 			
 			can_create = {
