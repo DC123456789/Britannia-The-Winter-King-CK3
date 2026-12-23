@@ -1,0 +1,118 @@
+﻿namespace = BTWK_culture
+
+# A different heritage, unrelated culture character ascends to a king-tier or above title
+# Is prompted to either accept the culture of their predecessor or face large penalties
+BTWK_culture.0001 = {
+	type = character_event
+	title = BTWK_culture.0001.t
+	desc = BTWK_culture.0001.desc
+	theme = realm
+	left_portrait = {
+		character = root
+		animation = thinking
+	}
+	
+	trigger = {
+		has_variable = received_BTWK_culture_0001
+	}
+
+	immediate = {
+		primary_title.previous_holder.culture = { save_scope_as = predecessor_culture }
+		hidden_effect = {
+			add_character_modifier = {
+				modifier = BTWK_foreign_ruler
+				years = 10
+			}
+		}
+	}
+
+	# Swap culture
+	option = {
+		name = BTWK_culture.0001.a
+		add_prestige = -200
+		set_culture = scope:predecessor_culture
+		hidden_effect = {
+			remove_character_modifier = BTWK_foreign_ruler
+		}
+		ai_chance = {
+			base = 100
+			ai_value_modifier = {
+				ai_boldness = -0.25
+			}
+			modifier = {
+				add = {
+					value = 0
+					every_sub_realm_county = {
+						limit = {
+							holder.culture = root.culture
+						}
+						add = 1
+					}
+					divide = {
+						value = 0
+						add = sub_realm_size
+						min = 1
+					}
+					multiply = -250
+				}
+				always = yes
+			}
+		}
+	}
+
+	# Keep your culture!
+	option = {
+		name = BTWK_culture.0001.b
+		show_as_tooltip = {
+			add_character_modifier = {
+				modifier = BTWK_foreign_ruler
+				years = 10
+			}
+		}
+		custom_tooltip = BTWK_culture.0001.b.tt
+		every_vassal = {
+			limit = { has_same_culture_heritage = scope:predecessor_culture }
+			add_opinion = {
+				modifier = angry_opinion 
+				target = root
+				opinion = -50
+			}			
+		}
+		every_held_title = {
+			limit = {
+				tier = tier_county
+				has_same_culture_heritage = scope:predecessor_culture
+			}
+			change_county_control = -20
+			add_popular_opinion = -30
+		}
+		ai_chance = {
+			base = -50
+			ai_value_modifier = {
+				ai_boldness = 0.25
+			}
+			modifier = {
+				add = {
+					value = 0
+					every_sub_realm_county = {
+						limit = {
+							holder.culture = root.culture
+						}
+						add = 1
+					}
+					divide = {
+						value = 0
+						add = sub_realm_size
+						min = 1
+					}
+					multiply = 250
+				}
+				always = yes
+			}
+		}
+	}
+	
+	after = {
+		remove_variable = received_BTWK_culture_0001
+	}
+}

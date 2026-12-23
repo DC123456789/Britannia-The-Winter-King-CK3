@@ -10,7 +10,13 @@ on_player_character_change = {
 }
 
 BTWK_on_player_character_change = {
-	effect = {		
+	effect = {
+		# Flag player characters
+		set_variable = BTWK_is_player
+		scope:previous_player_character ?= {
+			remove_variable = BTWK_is_player
+		}
+		
 		if = {
 			limit = {
 				# This should cover most of the cases...?
@@ -49,6 +55,12 @@ BTWK_on_player_character_change = {
 					add_character_modifier = BTWK_soc_sponsoring_external_missionaries_modifier
 				}
 			}
+		}
+		
+		# Trigger BTWK_culture.0001 if flagged
+		if = {
+			limit = { has_variable = received_BTWK_culture_0001 }
+			trigger_event = BTWK_culture.0001
 		}
 	}
 }
