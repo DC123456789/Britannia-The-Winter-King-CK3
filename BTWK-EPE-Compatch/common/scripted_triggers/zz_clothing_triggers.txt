@@ -1,0 +1,352 @@
+
+portrait_high_nobles_headgear_trigger = {
+	exists = this
+	portrait_can_use_noble_headgear_trigger = yes
+	OR = {
+		AND = { # Rulers
+			OR = {
+				# Most cultures do not have specific clothes for royalty and imperial tier, so we use the high nobility for anything from duke/duchess and up
+				trigger_if = {
+					limit = { culture = { has_clothing_gfx = japanese_clothing_gfx } }
+					tgp_japanese_high_nobility_clothing_trigger = yes
+				}
+				# BTWK - some king-tier rulers may actually be dukes, not kings,
+				# and so should wear noble rather than royal headgear
+				trigger_else = { 
+					OR = {
+						highest_held_title_tier = tier_duchy 
+						highest_held_title_tier = tier_kingdom
+					}
+					BTWK_portrait_is_king_trigger = no
+				}
+				AND = {
+					government_has_flag = government_is_republic
+					primary_title.tier > tier_county
+				}
+				AND = {
+					is_ruler = yes
+					government_has_flag = government_is_theocracy
+				}
+				AND = {
+					highest_held_title_tier >= tier_kingdom
+					is_governor = yes
+				}
+				AND = { # Uncoronated kings and emperors can use high nobility headgear
+					OR = {
+						portrait_royalty_trigger = {
+							CULTURE_INPUT = $CULTURE_INPUT$
+						}
+						portrait_imperial_trigger = {
+							CULTURE_INPUT = $CULTURE_INPUT$
+						}
+					}
+					portrait_wear_no_crown_trigger = yes 
+				}
+			}
+			NOR = { # Blocked for mercenaries and adventurers
+				government_has_flag = government_is_mercenary
+				AND = {
+					government_has_flag = government_is_landless_adventurer
+					NOT = {
+						has_realm_law = camp_purpose_legitimists
+					}
+				}
+			}
+			portrait_$CULTURE_INPUT$_clothing_trigger = yes
+		}
+		AND = { # Spouses of rulers
+			exists = primary_spouse
+			OR = {
+				is_ruler = no
+				highest_held_title_tier <= tier_county
+			}
+		   ###EPE ADDED FOR it doesn't Spawn on SPOUSES ROYALTY & IMPERIAL tier
+			NOR = { ####EPE
+				portrait_imperial_trigger = {
+				    CULTURE_INPUT = $CULTURE_INPUT$
+			    }
+				portrait_royalty_trigger = {
+				    CULTURE_INPUT = $CULTURE_INPUT$
+			    }
+			}
+			primary_spouse = {
+				OR = {
+					# Most cultures do not have specific clothes for royalty and imperial tier, so we use the high nobility for anything from duke/duchess and up
+					trigger_if = {
+						limit = { culture = { has_clothing_gfx = japanese_clothing_gfx } }
+						tgp_japanese_high_nobility_clothing_trigger = yes
+					}
+					# BTWK - some king-tier rulers may actually be dukes, not kings,
+					# and so should wear noble rather than royal headgear
+					trigger_else = { 
+						OR = {
+							highest_held_title_tier = tier_duchy 
+							highest_held_title_tier = tier_kingdom
+						}
+						BTWK_portrait_is_king_trigger = no
+					}
+					AND = {
+						government_has_flag = government_is_republic
+						primary_title.tier > tier_county
+					}
+					AND = {
+						is_ruler = yes
+						government_has_flag = government_is_theocracy
+					}
+					AND = {
+						highest_held_title_tier >= tier_kingdom
+						is_governor = yes
+					}
+				}
+				NOR = { # Blocked for mercenaries and adventurers
+					government_has_flag = government_is_mercenary
+					AND = {
+						government_has_flag = government_is_landless_adventurer
+						NOT = { has_realm_law = camp_purpose_legitimists }
+					}
+				}
+				portrait_$CULTURE_INPUT$_clothing_spouse_trigger = yes
+			}
+		}
+		AND = { # Viziers of rulers
+			exists = liege
+			is_diarch = yes
+			OR = {
+				is_ruler = no
+				highest_held_title_tier = tier_barony
+			}
+			liege = {
+				has_diarchy_active_parameter = diarchy_is_vizierate
+				highest_held_title_tier >= tier_duchy
+				portrait_$CULTURE_INPUT$_clothing_trigger = yes
+			}
+		}
+		AND = { # Family members of rulers
+			highest_held_title_tier <= tier_duchy
+			trigger_if = {
+				limit = { government_is_japanese_trigger = yes }
+				OR = {
+					tgp_japanese_high_nobility_clothing_family_trigger = yes
+					tgp_is_in_ceremonial_house_trigger = yes
+				}
+			}
+			trigger_else = {
+				any_close_family_member = {
+					AND = {
+						is_ruler = yes
+						highest_held_title_tier > tier_duchy
+					}
+				}
+				NOT = {
+					 primary_spouse ?= {
+					 is_landed = yes
+				   }
+			   }
+			}
+			portrait_$CULTURE_INPUT$_clothing_trigger = yes
+		}
+	}
+	NAND = { # Exclude high ranking Co-Rulers
+		exists = liege
+		is_diarch = yes
+		liege = {
+			has_diarchy_active_parameter = diarchy_is_co_rulership
+			highest_held_title_tier >= tier_kingdom
+			BTWK_portrait_is_king_trigger = yes
+			NOR = {
+				AND = {
+					government_has_flag = government_is_republic
+					primary_title.tier > tier_barony
+				}
+				AND = {
+					is_ruler = yes
+					government_has_flag = government_is_theocracy
+				}
+			}
+			portrait_$CULTURE_INPUT$_clothing_trigger = yes
+		}
+	}
+}
+
+
+portrait_royalty_trigger = {
+	trigger_if = {
+		limit = { exists = this } # To check if this is an actual character
+		OR = {
+			# Rulers
+			AND = {
+				is_governor = no
+				OR = {
+					tgp_portrait_liege_or_ceremonial_liege_king_trigger = yes
+					highest_held_title_tier = tier_kingdom
+				}
+				NOR = {
+					AND = {
+						government_has_flag = government_is_republic
+						primary_title.tier > tier_barony
+					}
+					AND = {
+						is_ruler = yes
+						government_has_flag = government_is_theocracy
+					}
+				}
+				portrait_$CULTURE_INPUT$_clothing_trigger = yes
+				#EPE ADDED
+				# This is so that the primary spouse does not adopt the clothing of the other culture.
+				trigger_if = {
+					limit = {
+						exists = primary_spouse
+					}
+					NOT = {
+						this.highest_held_title_tier < this.primary_spouse.highest_held_title_tier
+					}
+				}
+			}
+			# Spouses
+			AND = {
+				OR = {
+					is_ruler = no
+					highest_held_title_tier = tier_barony
+					AND = {
+						is_landed = no
+						exists = primary_spouse
+						target_is_liege_or_above = primary_spouse
+					}
+				}
+				primary_spouse ?= {
+					is_governor = no
+					OR = {
+						tgp_portrait_liege_or_ceremonial_liege_king_trigger = yes
+						highest_held_title_tier = tier_kingdom
+					}
+					NOR = {
+						AND = {
+							government_has_flag = government_is_republic
+							primary_title.tier > tier_barony
+						}
+						AND = {
+							is_ruler = yes
+							government_has_flag = government_is_theocracy
+						}
+					}
+					portrait_$CULTURE_INPUT$_clothing_spouse_trigger = yes
+				}
+			}
+			# Co-Rulers
+			AND = {
+				is_diarch = yes
+				liege ?= {
+					has_diarchy_active_parameter = diarchy_is_co_rulership
+					highest_held_title_tier >= tier_kingdom
+					BTWK_portrait_is_king_trigger = yes
+					NOR = {
+						AND = {
+							government_has_flag = government_is_republic
+							primary_title.tier > tier_barony
+						}
+						AND = {
+							is_ruler = yes
+							government_has_flag = government_is_theocracy
+						}
+					}
+					portrait_$CULTURE_INPUT$_clothing_trigger = yes
+				}
+			}
+		}
+	}
+	trigger_else = {
+		scope:highest_held_title_tier = tier_kingdom # We use scope in case this is not an actual character (for the Hybrid Culture preview window)
+		portrait_$CULTURE_INPUT$_clothing_trigger = yes
+	}
+}
+
+
+# Historical Latin monastic orders grouped by habit color (PAM art), in landed title scope
+# Dynamic orders have no static title key and fall back to the mixed devoted pool
+portrait_pam_black_habit_order_title_trigger = {
+	always = no
+	# OR = {
+		# this = title:d_benedictine_order
+		# this = title:d_cluniacs
+		# this = title:d_iberian_cluniacs
+		# this = title:d_eastern_cluniacs
+		# this = title:d_fleurians
+		# this = title:d_columban_benedictines
+		# this = title:d_sankt_gallen_benedictines
+		# this = title:d_maurian_benedictines
+		# this = title:d_ottonian_benedictines
+		# this = title:d_guntherian_benedictines
+		# this = title:d_hirsau_benedictines
+		# this = title:d_princely_benedictines
+		# this = title:d_ripollese_benedictines
+		# this = title:d_anianian_benedictines
+		# this = title:d_st_denis_benedictines
+		# this = title:d_corbine_benedictines
+		# this = title:d_gurloesian_benedictines
+		# this = title:d_gallic_benedictines
+		# this = title:d_latin_benedictines
+		# this = title:d_ugo_benedictines
+		# this = title:d_glagolitic_benedictines
+		# this = title:d_martinian_benedictines
+		# this = title:d_edgaric_benedictines
+		# this = title:d_pastoral_benedictines
+		# this = title:d_norman_benedictines
+		# this = title:d_augustinian_canons
+		# this = title:d_fontevraud_order
+		# this = title:d_dominicans # Blackfriars: the black template includes the black-and-white habits
+	# }
+}
+
+portrait_pam_white_habit_order_title_trigger = {
+	always = no
+	# OR = {
+		# this = title:d_carthusians
+		# this = title:d_premonstratensians
+		# this = title:d_cistercians
+		# this = title:d_norman_cistercians
+		# this = title:d_baltic_cistercians
+		# this = title:d_iberian_cistercians
+		# this = title:d_eastern_cistercians
+		# this = title:d_eremetic_benedictines # Romualdine hermits, precursors of the white-clad Camaldolese
+	# }
+}
+
+portrait_pam_gray_habit_order_title_trigger = {
+	always = no
+	# this = title:d_tironensians # The Grey Monks of Tiron
+}
+
+portrait_pam_brown_habit_order_title_trigger = {
+	always = no
+	# OR = {
+		# this = title:d_vallombrosans
+		# this = title:d_franciscans
+		# this = title:d_carmelites
+		# # Insular abbeys: undyed wool habits
+		# this = title:d_ulaid_monasteries
+		# this = title:d_midlands_monasteries
+		# this = title:d_gaelic_columbans
+		# this = title:d_brythonic_abbeys
+		# this = title:d_gaelic_abbeys
+	# }
+}
+
+portrait_pam_camaldolese_order_title_trigger = {
+	always = no
+	# this = title:d_camaldolese
+}
+
+
+### DDE HRE ###
+
+portrait_reichskrone_trigger = {
+	exists = this
+	OR = {
+		#has_primary_title = title:e_hre
+		any_equipped_character_artifact = {
+			has_variable = reichskrone
+		}
+	}
+	portrait_wear_no_crown_trigger = no
+}
+
