@@ -812,6 +812,57 @@ btwk_on_rank_up = {
 			change_government = primary_title.previous_holder.government_type
 		}
 		
+		# A different heritage, unrelated culture character ascends to a king-tier or above title
+		# is prompted to either accept the culture of their predecessor or face large penalties
+		if = {
+			limit = {
+				is_independent_ruler = yes
+				OR = {
+					scope:transfer_type = flag:inheritance
+					scope:transfer_type = flag:abdication
+					scope:transfer_type = flag:conquest_claim
+					scope:transfer_type = flag:faction_demand
+				}
+				OR = {
+					NOT = { exists = scope:title }
+					scope:title.tier < primary_title.tier
+				}
+				primary_title.tier >= tier_kingdom
+				primary_title.previous_holder.culture ?= {
+					save_temporary_scope_as = predecessor_culture
+					NOR = { 
+						has_same_culture_heritage = root.culture
+						any_parent_culture = {
+							this = root.culture
+						}
+						root.culture = {
+							any_parent_culture = {
+								this = scope:predecessor_culture
+							}
+						}
+					}
+				}
+				# Not if the previous king was also a foreign ruler
+				NOT = { primary_title.previous_holder = { has_character_modifier = BTWK_foreign_ruler } }
+				NOT = { has_variable = received_BTWK_culture_0001 }
+			}
+			set_variable = { name = received_BTWK_culture_0001 days = 2 }
+			# Only trigger immediately if the predecessor is AI - if they're not,
+			# then we trigger the event in on_player_character_change so the player
+			# sees it
+			if = {
+				limit = { 
+					NOT = { primary_title.previous_holder ?= { has_variable = BTWK_is_player } }
+				}
+				trigger_event = BTWK_culture.0001
+			}
+			else = {
+				# But also have a followup in case the player isn't actually
+				# the relevant successor
+				trigger_event = { id = BTWK_culture.0001 days = 1 }
+			}
+		}
+		
 		# Turn king-level vassals of Britannia into subject kingdoms before the Empower the High Council reform
 		BTWK_britannia_high_kingship_check_king_tier_vassals_effect = yes
 		# Turn king-level vassals of Aengland into tributaries before Declaring Supremacy
