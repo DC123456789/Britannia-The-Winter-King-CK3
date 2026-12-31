@@ -12,22 +12,14 @@
 BTWK_rome_flavor_event.0001 = {
 	type = character_event
 	content_source = dlc_BTWK
-	window = big_event_window
 	title = BTWK_rome_flavor_event.0001.t
-	desc = {
-		random_valid = {
-			desc = BTWK_rome_flavor_event.0001.desc.1
-			desc = BTWK_rome_flavor_event.0001.desc.2
-			desc = BTWK_rome_flavor_event.0001.desc.3
-			desc = BTWK_rome_flavor_event.0001.desc.4
-		}
-	}
 
 	theme = realm
 
-	left_portrait = {
+	right_portrait = {
 		character = root
 		animation = shock
+		camera = camera_event_very_right
 	}
 
 	trigger = {
@@ -36,37 +28,166 @@ BTWK_rome_flavor_event.0001 = {
 		is_at_war = no
 		is_imprisoned = no
 		is_incapable = no
+		is_landed = yes
 		
-		NOT = { highest_held_title_tier >= tier_empire }
+		highest_held_title_tier < tier_empire
 
 		calc_true_if = {
 			amount >= 2
 
-			culture = { has_cultural_pillar = heritage_latin }
-			culture = { has_cultural_pillar = heritage_brythonic }
+			is_imperial_like_culture_trigger = yes
+			has_trait = romanitas_trait
 			has_trait = roman_trained
 			religion = religion:hellenism_religion
 			religion = religion:christianity_religion
 		}
 	}
 
-	#immediate = {
-	#}
+	immediate = {
+		random_list = {
+			1 = { # dining, courtier beseech civic
+				set_variable = { name = rome_flavor_scene value = 1 } 
+				
+				random_courtier = {
+					limit = {
+						is_adult = yes
+						is_landed = no
+						NOT = { is_close_or_extended_family_of = root }
+					}
+					save_scope_as = rome_flavor_character
+				}
+			} 
+			1 = { # street beggar pleads
+				set_variable = { name = rome_flavor_scene value = 2 } 
+				
+				random_realm_county = { save_scope_as = rome_flavor_faith }
+				random_realm_county = { save_scope_as = rome_flavor_culture }
+				
+				create_character = {
+					age = { 22 72 }
+					gender_female_chance = 0
+					culture = scope:rome_flavor_culture.culture
+					faith = scope:rome_flavor_faith.faith
+					dynasty = none
+					random_traits = yes
+					save_scope_as = rome_flavor_character
+				}
+			} 
+			1 = { # marble thieves
+				set_variable = { name = rome_flavor_scene value = 3 } 
+			} 
+			1 = { # weed-covered mile marker
+				set_variable = { name = rome_flavor_scene value = 4 } 
+			} 
+		}
+	}
+	
+	left_portrait = {
+		trigger = {
+			exists = scope:rome_flavor_character
+		}
+
+		character = scope:rome_flavor_character
+
+		triggered_animation = {
+			trigger = {
+				root = {
+					var:rome_flavor_scene = 1
+				}
+			}
+			animation = stress
+		}
+
+		triggered_animation = {
+			trigger = {
+				root = {
+					var:rome_flavor_scene = 2
+				}
+			}
+			animation = obsequious_bow
+		}
+
+		camera = camera_event_very_left
+	}
+	
+	override_background = {
+		trigger = { var:rome_flavor_scene = 1 }
+		reference = feast
+	}
+	override_background = {
+		trigger = { var:rome_flavor_scene = 2 }
+		reference = alley_day
+	}
+	override_background = {
+		trigger = { var:rome_flavor_scene = 3 }
+		reference = gallows
+	}
+	override_background = {
+		trigger = { var:rome_flavor_scene = 4 }
+		reference = terrain_travel
+	}
+	
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { var:rome_flavor_scene = 1 }
+				desc = BTWK_rome_flavor_event.0001.desc.1
+			}
+			triggered_desc = {
+				trigger = { var:rome_flavor_scene = 2 }
+				desc = BTWK_rome_flavor_event.0001.desc.2
+			}
+			triggered_desc = {
+				trigger = { var:rome_flavor_scene = 3 }
+				desc = BTWK_rome_flavor_event.0001.desc.3
+			}
+			desc = BTWK_rome_flavor_event.0001.desc.4
+		}
+	}
 
 	option = { # I will fix this immediately
 		name = BTWK_rome_flavor_event.0001.a
 
-		add_gold = minor_gold_loss
+		trigger = { 
+			# The chance to gain stewardship skill is more consequential than XP,
+			# so don't also offer it to more learned chars
+			learning < 14 
+		}
+		
+		remove_short_term_gold = minor_gold_value
 		add_prestige = 40
 
 		random_list = {
-			10 = {
-				add_renown = 25
+			25 = {
+				send_interface_toast = {
+					type = event_toast_effect_good
+					title = BTWK_rome_flavor_event.0001.tt.prestige
+
+					dynasty = { add_dynasty_prestige = 25 }
+				}
+				modifier = { 
+					# make stewardship gain asymptotically less likely the higher it is already
+					add = stewardship
+				}
 			}
-			20 = {
-				add_stewardship_skill = 1
+			30 = {
+				send_interface_toast = {
+					type = event_toast_effect_good
+					title = BTWK_rome_flavor_event.0001.tt.stewardship
+
+					add_stewardship_skill = 1
+				}
 			}
-			70 = {}
+			45 = {
+				modifier = {
+					add = { 
+						# keep the renown gain & no change outcome chances in sync 
+						# (in fact, no change grows very slightly faster)
+						value = stewardship
+						multiply = 2
+					}
+				}
+			}
 		}
 		
 		stress_and_fulfillment_impact = {
@@ -80,25 +201,41 @@ BTWK_rome_flavor_event.0001 = {
 		}
 	}
 
-	option = { # Should not squander gifts of our forefathers. We must rebuild
+	option = { # Should not squander gifts of our forefathers. We rebuild
 		name = BTWK_rome_flavor_event.0001.b
 
 		trigger = {
 			learning >= 14
 		}
+		skill = learning
+		show_unlock_reason = yes
 
-		add_gold = medium_gold_loss
+		remove_short_term_gold = minor_gold_value
 		add_prestige = 50
 
 		random_list = {
 			20 = {
+				trigger = {
+					NOT = { has_trait = romanitas_trait }
+				}
+			
 				add_trait = romanitas_trait
 			}
 			20 = {
-				add_renown = 50
+				send_interface_toast = {
+					type = event_toast_effect_good
+					title = BTWK_rome_flavor_event.0001.tt.prestige
+
+					dynasty = { add_dynasty_prestige = 50 }
+				}
 			}
 			10 = {
-				add_stewardship_lifestyle_xp = 100
+				send_interface_toast = {
+					type = event_toast_effect_good
+					title = BTWK_rome_flavor_event.0001.tt.stewardship
+
+					add_stewardship_lifestyle_xp = 100
+				}
 			}
 			50 = {}
 		}
@@ -121,15 +258,27 @@ BTWK_rome_flavor_event.0001 = {
 		trigger = {
 			has_trait = lunatic
 		}
+		trait = lunatic
+		show_unlock_reason = yes
 
 		add_prestige = -50
 
 		random_list = {
 			20 = {
-				add_dread = 10
+				send_interface_toast = {
+					type = event_toast_effect_neutral
+					title = BTWK_rome_flavor_event.0001.tt.dread
+
+					add_dread = 5
+				}
 			}
 			20 = {
-				add_learning_lifestyle_xp 100
+				send_interface_toast = {
+					type = event_toast_effect_neutral
+					title = BTWK_rome_flavor_event.0001.tt.unnatural
+
+					add_learning_lifestyle_xp = 100
+				}
 			}
 			60 = {}
 		}
@@ -152,15 +301,30 @@ BTWK_rome_flavor_event.0001 = {
 
 		random_list = {
 			30 = {
-				add_learning_lifestyle_xp = 50
-			}
-			10 = {
-				add_stress = -20
+				send_interface_toast = {
+					type = event_toast_effect_good
+					title = BTWK_rome_flavor_event.0001.tt.reflect
+
+					add_learning_lifestyle_xp = 50
+				}
 			}
 			20 = {
-				add_stress = 20
+				send_interface_toast = {
+					type = event_toast_effect_good
+					title = BTWK_rome_flavor_event.0001.tt.reflect
+
+					add_stress = -20
+				}
 			}
-			40 = {}
+			20 = {
+				send_interface_toast = {
+					type = event_toast_effect_bad
+					title = BTWK_rome_flavor_event.0001.tt.reflect
+
+					add_stress = 20
+				}
+			}
+			30 = {}
 		}
 		
 		stress_and_fulfillment_impact = {
@@ -173,5 +337,9 @@ BTWK_rome_flavor_event.0001 = {
 			ambitious = minor_stress_impact_gain
 			just = minor_stress_impact_gain
 		}
+	}
+	
+	after = {
+		remove_variable = rome_flavor_scene
 	}
 }
