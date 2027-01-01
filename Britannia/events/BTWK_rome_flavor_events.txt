@@ -5,7 +5,10 @@
 ### Rome-related flavor events
 
 ##################################################
-# 0001	    - XXXX
+# 0001	    - In Decline
+# 0002		- Charging Barbarian
+# 0003		- Chagrin		- from 0002
+# 0004		- Put Down		- from 0002
 
 # Creation of Archdiocese
 
@@ -46,38 +49,38 @@ BTWK_rome_flavor_event.0001 = {
 	immediate = {
 		random_list = {
 			1 = { # dining, courtier beseech civic
-				set_variable = { name = rome_flavor_scene value = 1 } 
+				save_scope_variable_as = { name = rome_flavor_scene value = 1 } 
 				
 				random_courtier = {
 					limit = {
 						is_adult = yes
 						is_landed = no
+						is_available = yes
 						NOT = { is_close_or_extended_family_of = root }
 					}
 					save_scope_as = rome_flavor_character
 				}
 			} 
 			1 = { # street beggar pleads
-				set_variable = { name = rome_flavor_scene value = 2 } 
+				save_scope_variable_as = { name = rome_flavor_scene value = 2 } 
 				
-				random_realm_county = { save_scope_as = rome_flavor_faith }
-				random_realm_county = { save_scope_as = rome_flavor_culture }
+				random_realm_county = { save_scope_as = rome_flavor_pagus }
 				
 				create_character = {
 					age = { 22 72 }
 					gender_female_chance = 0
-					culture = scope:rome_flavor_culture.culture
-					faith = scope:rome_flavor_faith.faith
+					culture = scope:rome_flavor_pagus.culture
+					rite = scope:rome_flavor_pagus.rite
 					dynasty = none
 					random_traits = yes
 					save_scope_as = rome_flavor_character
 				}
 			} 
 			1 = { # marble thieves
-				set_variable = { name = rome_flavor_scene value = 3 } 
+				save_scope_variable_as = { name = rome_flavor_scene value = 3 } 
 			} 
 			1 = { # weed-covered mile marker
-				set_variable = { name = rome_flavor_scene value = 4 } 
+				save_scope_variable_as = { name = rome_flavor_scene value = 4 } 
 			} 
 		}
 	}
@@ -104,41 +107,42 @@ BTWK_rome_flavor_event.0001 = {
 					var:rome_flavor_scene = 2
 				}
 			}
-			animation = obsequious_bow
+			#animation = obsequious_bow
+			animation = beg
 		}
 
 		camera = camera_event_very_left
 	}
 	
 	override_background = {
-		trigger = { var:rome_flavor_scene = 1 }
+		trigger = { scope:rome_flavor_scene = 1 }
 		reference = feast
 	}
 	override_background = {
-		trigger = { var:rome_flavor_scene = 2 }
+		trigger = { scope:rome_flavor_scene = 2 }
 		reference = alley_day
 	}
 	override_background = {
-		trigger = { var:rome_flavor_scene = 3 }
+		trigger = { scope:rome_flavor_scene = 3 }
 		reference = gallows
 	}
 	override_background = {
-		trigger = { var:rome_flavor_scene = 4 }
+		trigger = { scope:rome_flavor_scene = 4 }
 		reference = terrain_travel
 	}
 	
 	desc = {
 		first_valid = {
 			triggered_desc = {
-				trigger = { var:rome_flavor_scene = 1 }
+				trigger = { scope:rome_flavor_scene = 1 }
 				desc = BTWK_rome_flavor_event.0001.desc.1
 			}
 			triggered_desc = {
-				trigger = { var:rome_flavor_scene = 2 }
+				trigger = { scope:rome_flavor_scene = 2 }
 				desc = BTWK_rome_flavor_event.0001.desc.2
 			}
 			triggered_desc = {
-				trigger = { var:rome_flavor_scene = 3 }
+				trigger = { scope:rome_flavor_scene = 3 }
 				desc = BTWK_rome_flavor_event.0001.desc.3
 			}
 			desc = BTWK_rome_flavor_event.0001.desc.4
@@ -269,7 +273,7 @@ BTWK_rome_flavor_event.0001 = {
 					type = event_toast_effect_neutral
 					title = BTWK_rome_flavor_event.0001.tt.dread
 
-					add_dread = 5
+					add_dread = minor_dread_gain
 				}
 			}
 			20 = {
@@ -338,8 +342,375 @@ BTWK_rome_flavor_event.0001 = {
 			just = minor_stress_impact_gain
 		}
 	}
+}
+
+# Charging Barbarian
+
+BTWK_rome_flavor_event.0002 = {
+	type = character_event
+	title = BTWK_rome_flavor_event.0002.t
+	desc = BTWK_rome_flavor_event.0002.desc
+
+	theme = realm
 	
-	after = {
-		remove_variable = rome_flavor_scene
+	left_portrait = {
+		character = root
+		animation = fear
+	}
+	right_portrait = {
+		character = scope:rome_flavor_character
+		animation = rage
+	}
+
+	trigger = {
+		is_playable_character = yes
+		age >= 12
+		is_at_war = no
+		is_imprisoned = no
+		is_incapable = no
+		is_abroad = no
+		is_landed = yes
+		highest_held_title_tier < tier_empire
+
+		calc_true_if = {
+			amount >= 2
+
+			is_imperial_like_culture_trigger = yes
+			has_trait = romanitas_trait
+			has_trait = roman_trained
+			religion = religion:hellenism_religion
+			religion = religion:christianity_religion
+		}
+	}
+
+	immediate = {
+		if = {
+			random_pool_character = {
+				province = capital_province
+				limit = {
+					is_adult = yes
+					is_landed = no
+					is_available = yes
+					is_male = yes
+					culture = { NOT = { culture.has_same_culture_language = root.culture } }
+				}
+				save_scope_as = rome_flavor_character
+			}
+		}
+		else = {
+			create_character = {
+				age = { 16 60 }
+				gender = male
+				location = capital_province
+				random_county_global = {
+					limit = {
+						culture = { NOT = { culture.has_same_culture_language = root.culture } }
+						region = btwk_world_britannia
+					}
+					save_scope_as = rome_flavor_pagus
+				}
+				culture = {
+					random_list = {
+						50 = { 
+							limit = { exists = scope:rome_flavor_pagus }
+							scope:rome_flavor_pagus.culture 
+						}
+						10 = { culture:visigoth }
+						10 = { culture:ostrogoth }
+						10 = { culture:alan }
+						10 = { culture:vandal }
+						10 = { culture:thuringian }
+					}
+				}
+				rite = {
+					if = {
+						limit = { culture = scope:rome_flavor_pagus.culture }
+						scope:rome_flavor_pagus.rite
+					}
+					else_if = {
+						limit = { culture = culture:alan }
+						rite:alan_pagan
+					}
+					else_if = {
+						limit = { culture = culture.thuringian }
+						rite:romano_germanic_pagan
+					}
+					else = { rite:arian } # vandals and both goths
+				}
+				dynasty = none
+				learn_language = language_latin
+				random_traits_list = {
+					education_martial_2 = { weight = { base = 30 } }
+					education_martial_3 = { weight = { base = 30 } }
+					education_martial_4 = { weight = { base = 20 } }
+				}
+				random_traits_list = {
+					count = { 1 3 }
+					poet = {}
+					lifestyle_blademaster = {}
+					adventurer = {}
+					varangian = {}
+					one_eyed = {}
+					scarred = {}
+					strong = {}
+					barbarian_trait = {}
+					loyal = {}
+					hastiluder = {}
+					irritable = {}
+					athletic = {}
+					lifestyle_hunter = {}
+					lifestyle_traveler = {}
+				}
+				after_creation = {
+					random = {
+						chance = 50
+						change_current_weight = -25
+					}
+					random = {
+						chance = 50
+						change_current_weight = -25
+					}
+					random = {
+						chance = 50
+						change_current_weight = -25
+					}
+					random = {
+						chance = 50
+						change_current_weight = 25
+					}
+					random = {
+						chance = 50
+						change_current_weight = 25
+					}
+					random = {
+						chance = 50
+						change_current_weight = 25
+					}
+					random = {
+						chance = 10
+						change_current_weight = 100
+					}
+					random = {
+						chance = 10
+						change_current_weight = 100
+					}
+					random = {
+						chance = 1
+						
+						add_trait = lifestyle_poet
+						
+						modifier = {
+							add = 10
+							culture = { has_cultural_parameter = poet_trait_more_common }
+						}
+						modifier = {
+							add = 5
+							OR = {
+								culture = { has_cultural_pillar = heritage_north_germanic }
+								rite = rite:romano_germanic_pagan
+							}
+						}
+					}
+				}
+				save_scope_as = rome_flavor_character
+			}
+		}
+	}
+
+	option = { # Weapons down
+		name = BTWK_rome_flavor_event.0002.a
+		
+		trigger = { learning >= 7 }
+		skill = learning
+		
+		hidden_effect = {
+			trigger_event = {
+				id = BTWK_rome_flavor_event.0003
+			}
+		}
+		
+		stress_and_fulfillment_impact = {
+			calm = minor_stress_impact_loss
+			forgiving = minor_stress_impact_loss
+			honest = minor_stress_impact_loss
+			patient = minor_stress_impact_loss
+			
+			deceitful = minor_stress_impact_gain
+			vengeful = minor_stress_impact_gain
+			wrathful = medium_stress_impact_gain
+		}
+	}
+
+	option = { # Attack
+		name = BTWK_rome_flavor_event.0002.b
+		
+		hidden_effect = {
+			trigger_event = {
+				id = BTWK_rome_flavor_event.0004
+			}
+		}
+		
+		stress_and_fulfillment_impact = {
+			paranoid = major_stress_impact_loss
+			sadistic = medium_stress_impact_loss
+			callous = medium_stress_impact_loss
+			craven = minor_stress_impact_loss
+			impatient = minor_stress_impact_loss
+			
+			brave = minor_stress_impact_gain
+			compassionate = major_stress_impact_gain
+			trusting = major_stress_impact_gain
+		}
+	}
+
+	option = { # Run
+		name = BTWK_rome_flavor_event.0002.c
+
+		add_prestige = -30
+
+		random_list = {
+			30 = {
+				send_interface_toast = {
+					type = event_toast_effect_neutral
+					title = BTWK_rome_flavor_event.0002.tt.dread
+
+					add_dread = medium_dread_loss
+				}
+			}
+			70 = { }
+		}
+		
+		stress_and_fulfillment_impact = {
+			craven = major_stress_impact_loss
+			shy = medium_stress_impact_loss
+			impatient = minor_stress_impact_loss
+			
+			patient = minor_stress_impact_gain
+			gregarious = minor_stress_impact_gain
+			arrogant = minor_stress_impact_gain
+			brave = major_stress_impact_gain
+		}
+	}
+}
+
+BTWK_rome_flavor_event.0003 = {
+	type = character_event
+	title = BTWK_rome_flavor_event.0003.t
+	desc = BTWK_rome_flavor_event.0003.desc
+
+	theme = realm
+	
+	left_portrait = {
+		character = root
+		animation = thinking_all
+	}
+	right_portrait = {
+		character = scope:rome_flavor_character
+		animation = shame
+	}
+
+	option = { # There's plenty of gold available in my employ, amicus. Come.
+		name = BTWK_rome_flavor_event.0003.a
+		
+		send_interface_toast = {
+			type = event_toast_effect_good
+			title = BTWK_rome_flavor_event.0003.tt.employ
+			left_icon = root
+			right_icon = scope:rome_flavor_character
+			
+			add_courtier = scope:rome_flavor_character
+			
+			add_prestige = minor_prestige_loss
+			remove_short_term_gold = minor_gold_value
+		}
+		
+		stress_and_fulfillment_impact = {
+			trusting = medium_stress_impact_loss
+			generous = minor_stress_impact_loss
+			patient = minor_stress_impact_loss
+			honest = minor_stress_impact_loss
+			calm = minor_stress_impact_loss
+			
+			wrathful = minor_stress_impact_gain
+			deceitful = minor_stress_impact_gain
+			greedy = minor_stress_impact_gain
+			paranoid = medium_stress_impact_gain
+		}
+	}
+
+	option = { # I grant you mercy, but a beggar can offer me nothing.
+		name = BTWK_rome_flavor_event.0003.b
+		
+		random_list = {
+			20 = {
+				send_interface_toast = {
+					type = event_toast_effect_good
+					add_prestige miniscule_prestige_gain
+				}
+			}
+			10 = {
+				send_interface_toast = {
+					type = event_toast_effect_good
+					add_prestige miniscule_prestige_gain
+				}
+			}
+			70 = {
+			}
+		}
+		
+		stress_and_fulfillment_impact = {
+			callous = medium_stress_impact_loss
+			arrogant = medium_stress_impact_loss
+			paranoid = minor_stress_impact_loss
+			shy = minor_stress_impact_loss
+			wrathful = minor_stress_impact_loss
+			
+			calm = minor_stress_impact_gain
+			generous = minor_stress_impact_gain
+			trusting = minor_stress_impact_gain
+			humble = medium_stress_impact_gain
+			compassionate = medium_stress_impact_gain
+		}
+	}
+
+	option = {
+		name = BTWK_rome_flavor_event.0003.c
+		# Beer-sodden barbarians are useless to me. Have this swine flogged.
+
+		add_prestige = miniscule_prestige_gain
+
+		random_list = {
+			20 = {
+				send_interface_toast = {
+					type = event_toast_effect_good
+					add_dread = minor_dread_gain
+				}
+			}
+			30 = {
+				send_interface_toast = {
+					type = event_toast_effect_good
+					add_tyranny = minor_tyranny_gain
+				}
+			}
+			50 = {
+			}
+		}
+		
+		stress_and_fulfillment_impact = {
+			sadistic = medium_stress_impact_loss
+			callous = medium_stress_impact_loss
+			wrathful = minor_stress_impact_loss
+			vengeful = minor_stress_impact_loss
+			fickle = minor_stress_impact_loss
+			arbitrary = minor_stress_impact_loss
+			arrogant = minor_stress_impact_loss
+			
+			humble = minor_stress_impact_gain
+			just = minor_stress_impact_gain
+			calm = minor_stress_impact_gain
+			forgiving = medium_stress_impact_gain
+			trusting = medium_stress_impact_gain
+			compassionate = major_stress_impact_gain
+		}
 	}
 }
